@@ -1,0 +1,97 @@
+import { Memory, CapturedSnap } from '../types';
+
+export const INITIAL_MEMORIES: Memory[] = [
+  {
+    id: 'memory-1',
+    title: 'Where It All Began: The Rainy Day Cafe',
+    date: 'April 14, 2024',
+    location: 'Café de L’Amour & Corner Bookstore',
+    tags: ['First Date', 'Butterflies', 'Warm Cocoa'],
+    moodEmoji: '☕️',
+    description: `I remember how nervous I was holding two warm cups of matcha latte, waiting for you by the big glass window. When you walked in with raindrops on your coat and that shy, radiant smile, everything around us went quiet. We planned for a quick 45-minute coffee chat, but we ended up talking for four straight hours until the cafe closed. I knew right then that you were someone extraordinarily special.`,
+    photos: [
+      'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1200&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 180,
+  },
+  {
+    id: 'memory-2',
+    title: 'Golden Hour & Secret Beach Picnic',
+    date: 'July 22, 2024',
+    location: 'Whispering Cove, Lighthouse Point',
+    tags: ['Sunset', 'Ocean Breeze', 'Strawberry Tarts'],
+    moodEmoji: '🌅',
+    description: `We spread out the linen blanket just as the sky melted into lavender and peach. You brought fresh strawberries, and I surprised you with the homemade pastries you thought I forgot about. Watching the waves crash while you leaned your head gently on my shoulder remains one of the most peaceful moments of my entire life.`,
+    photos: [
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?q=80&w=1200&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 110,
+  },
+  {
+    id: 'memory-3',
+    title: 'Stargazing Under Fairy Lights & Acoustic Melodies',
+    date: 'September 18, 2024',
+    location: 'Pine Ridge Observatory Garden',
+    tags: ['Anniversary', 'Fairy Lights', 'Wishes'],
+    moodEmoji: '✨',
+    description: `Wrapped in a giant knitted blanket with the portable speaker softly playing our favorite playlist. You pointed out Orion’s belt, and every time a shooting star flickered across the dark sky, you squeezed my hand and closed your eyes. I didn't need to make a wish—because the best part of my life was already right beside me.`,
+    photos: [
+      'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=1200&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 55,
+  },
+  {
+    id: 'memory-4',
+    title: 'Weekend Flower Market & Spontaneous Gelato Run',
+    date: 'October 30, 2024',
+    location: 'Old Town Botanicals & Riverbank Walk',
+    tags: ['Fresh Peonies', 'Sweet Smiles', 'Spontaneous'],
+    moodEmoji: '🌸',
+    description: `We set out just to grab groceries, but got hopelessly lost among rows of English garden roses, eucalyptus, and pastel ranunculus. You spent fifteen minutes picking the exact bouquet of blush peonies, and then we ate pistachio gelato as it melted down our fingers in the autumn wind. Pure, unhurried bliss.`,
+    photos: [
+      'https://images.unsplash.com/photo-1563245372-f21724e3856d?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?q=80&w=1200&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 15,
+  },
+];
+
+export const INITIAL_SNAPS: CapturedSnap[] = [
+  {
+    id: 'snap-1',
+    imageData: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=800&auto=format&fit=crop',
+    caption: 'Morning surprise delivery! Your sleepy smile is still my absolute favorite view in the universe 🌸',
+    timestamp: 'Nov 8, 2026, 9:15 AM',
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 7,
+    moodEmoji: '💖',
+    filter: 'rose',
+    frameStyle: 'polaroid',
+  },
+  {
+    id: 'snap-2',
+    imageData: 'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?q=80&w=800&auto=format&fit=crop',
+    caption: 'Caught mid-laugh while attempting homemade pasta. Flour everywhere and totally worth it! 🍝✨',
+    timestamp: 'Nov 12, 2026, 8:45 PM',
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 3,
+    moodEmoji: '🥰',
+    filter: 'warm',
+    frameStyle: 'polaroid',
+  },
+  {
+    id: 'snap-3',
+    imageData: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?q=80&w=800&auto=format&fit=crop',
+    caption: 'Sunset stroll by the pier. Hand in hand, watching the evening lights turn on. Forever grateful for you.',
+    timestamp: 'Nov 14, 2026, 6:10 PM',
+    createdAt: Date.now() - 1000 * 60 * 60 * 12,
+    moodEmoji: '✨',
+    filter: 'vintage',
+    frameStyle: 'polaroid',
+  },
+];

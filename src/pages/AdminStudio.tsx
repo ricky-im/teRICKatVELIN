@@ -1,0 +1,668 @@
+import React, { useState } from 'react';
+import { Lock, Unlock, Plus, Image as ImageIcon, Trash2, MapPin, Heart, Check, Settings, Edit3, X } from 'lucide-react';
+import { useKeepsake } from '../context/KeepsakeContext';
+import { compressImage } from '../utils/imageCompressor';
+import { Memory } from '../types';
+
+export const AdminStudio: React.FC = () => {
+  const {
+    isAdminUnlocked,
+    unlockAdmin,
+    lockAdmin,
+    updateAdminPin,
+    memories,
+    addMemory,
+    updateMemory,
+    deleteMemory,
+    relationshipStartDate,
+    setRelationshipStartDate,
+  } = useKeepsake();
+
+  // PIN Unlock State
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState(false);
+
+  // Settings / Change PIN modal state
+  const [showSettings, setShowSettings] = useState(false);
+  const [oldPin, setOldPin] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [pinChangeMsg, setPinChangeMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Form State for Adding / Editing Memory
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState('');
+  const [location, setLocation] = useState('');
+  const [tagInput, setTagInput] = useState('');
+  const [tags, setTags] = useState<string[]>(['First Date', 'Special Moment']);
+  const [description, setDescription] = useState('');
+  const [moodEmoji, setMoodEmoji] = useState('🌸');
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [urlInput, setUrlInput] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formSuccess, setFormSuccess] = useState(false);
+
+  // Handle PIN Unlock
+  const handleUnlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (unlockAdmin(pinInput.trim())) {
+      setPinInput('');
+      setPinError(false);
+    } else {
+      setPinError(true);
+      setTimeout(() => setPinError(false), 2000);
+    }
+  };
+
+  // Add tag
+  const handleAddTag = () => {
+    const trimmed = tagInput.trim().replace(/^#/, '');
+    if (trimmed && !tags.includes(trimmed)) {
+      setTags([...tags, trimmed]);
+      setTagInput('');
+    }
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    setTags(tags.filter(t => t !== tagToRemove));
+  };
+
+  // Add photo via direct URL
+  const handleAddPhotoUrl = () => {
+    if (urlInput.trim()) {
+      setPhotos([...photos, urlInput.trim()]);
+      setUrlInput('');
+    }
+  };
+
+  // Add photos via file upload (with automatic compression)
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    try {
+      setIsSubmitting(true);
+      const newPhotoUrls: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const compressed = await compressImage(files[i], 1200, 1200, 0.85);
+        newPhotoUrls.push(compressed);
+      }
+      setPhotos(prev => [...prev, ...newPhotoUrls]);
+    } catch (err) {
+      console.error('Failed to compress uploaded photo', err);
+      alert('Could not upload one or more photos.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRemovePhoto = (index: number) => {
+    setPhotos(photos.filter((_, idx) => idx !== index));
+  };
+
+  // Start editing existing memory
+  const handleStartEdit = (mem: Memory) => {
+    setEditingId(mem.id);
+    setTitle(mem.title);
+    setDate(mem.date);
+    setLocation(mem.location);
+    setTags(mem.tags);
+    setDescription(mem.description);
+    setMoodEmoji(mem.moodEmoji || '🌸');
+    setPhotos(mem.photos);
+    window.scrollTo({ top: 100, behavior: 'smooth' });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    resetForm();
+  };
+
+  const resetForm = () => {
+    setTitle('');
+    setDate('');
+    setLocation('');
+    setTags(['Special Moment']);
+    setDescription('');
+    setMoodEmoji('🌸');
+    setPhotos([]);
+    setUrlInput('');
+  };
+
+  // Save (Create or Update) Memory
+  const handleSubmitMemory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !description.trim()) {
+      alert('Please provide a title and memory description.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      if (editingId) {
+        updateMemory(editingId, {
+          title: title.trim(),
+          date: date.trim() || 'Undated Moment',
+          location: location.trim(),
+          tags: tags.length > 0 ? tags : ['Milestone'],
+          description: description.trim(),
+          moodEmoji,
+          photos: photos.length > 0 ? photos : ['https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=1200&auto=format&fit=crop'],
+        });
+        setEditingId(null);
+      } else {
+        await addMemory({
+          title: title.trim(),
+          date: date.trim() || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+          location: location.trim() || 'Somewhere Special',
+          tags: tags.length > 0 ? tags : ['Milestone'],
+          description: description.trim(),
+          moodEmoji,
+          photos: photos.length > 0 ? photos : ['https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=1200&auto=format&fit=crop'],
+        });
+      }
+
+      setFormSuccess(true);
+      resetForm();
+      setTimeout(() => setFormSuccess(false), 3000);
+    } catch (err) {
+      console.error('Failed to save memory', err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Change PIN handler
+  const handleChangePin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (updateAdminPin(oldPin, newPin)) {
+      setPinChangeMsg({ type: 'success', text: 'PIN successfully updated!' });
+      setOldPin('');
+      setNewPin('');
+      setTimeout(() => {
+        setPinChangeMsg(null);
+        setShowSettings(false);
+      }, 1500);
+    } else {
+      setPinChangeMsg({ type: 'error', text: 'Current PIN is incorrect.' });
+    }
+  };
+
+  // IF LOCKED: Show PIN Pad Screen
+  if (!isAdminUnlocked) {
+    return (
+      <div className="min-h-[80vh] flex items-center justify-center px-4 pb-28">
+        <div className="bg-white/95 rounded-3xl p-6 sm:p-8 shadow-polaroid border border-rosegold-100 max-w-sm w-full text-center">
+          <div className="w-16 h-16 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4 border border-rose-100 shadow-sm">
+            <Lock className="w-7 h-7" />
+          </div>
+
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-1">
+            Studio Passcode
+          </h2>
+          <p className="text-xs text-stone-500 mb-6 font-cormorant italic text-base">
+            Enter your secret passcode to create or edit keepsake memories.
+          </p>
+
+          <form onSubmit={handleUnlock} className="space-y-4">
+            <div className="relative">
+              <input
+                type="password"
+                maxLength={6}
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                placeholder="Enter PIN (Default: 0000)"
+                className={`w-full text-center text-xl tracking-[0.3em] font-mono py-3 rounded-2xl bg-cream-50 border transition-all focus:outline-none ${
+                  pinError
+                    ? 'border-rose-500 ring-2 ring-rose-300 animate-shake'
+                    : 'border-rosegold-200 focus:border-rose-400 focus:ring-1 focus:ring-rose-300'
+                }`}
+                autoFocus
+              />
+            </div>
+
+            {pinError && (
+              <p className="text-xs text-rose-600 font-medium">
+                Incorrect PIN. Hint: default is 0000
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-full bg-gradient-to-r from-rose-500 to-rose-400 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all"
+            >
+              Unlock Studio
+            </button>
+          </form>
+
+          <div className="mt-6 pt-4 border-t border-stone-100 text-stone-400 text-xs">
+            <p>Protected so only you can curate your story ✨</p>
+            <p className="text-[11px] text-stone-400 mt-1">Default PIN: <span className="font-mono text-rose-600">0000</span></p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // IF UNLOCKED: Show Memory Studio Form & Manager
+  return (
+    <div className="min-h-screen max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-28">
+      {/* Studio Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-rosegold-100 gap-4">
+        <div>
+          <div className="inline-flex items-center space-x-1.5 text-rose-600 text-xs font-semibold uppercase tracking-wider mb-1">
+            <Unlock className="w-3.5 h-3.5" />
+            <span>Unlocked Studio Mode</span>
+          </div>
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900">
+            Memory Studio
+          </h2>
+          <p className="font-cormorant italic text-stone-600 text-base">
+            Craft new milestone memories, manage photos, and personalize your story.
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          <button
+            onClick={() => setShowSettings(!showSettings)}
+            className="px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium flex items-center space-x-1.5 shadow-xs transition-colors"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            <span>Settings</span>
+          </button>
+          <button
+            onClick={lockAdmin}
+            className="px-3.5 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium flex items-center space-x-1.5 shadow-sm transition-colors"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>Lock</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Settings Panel (Change PIN & Start Date) */}
+      {showSettings && (
+        <div className="bg-white rounded-3xl p-6 shadow-polaroid border border-rosegold-200 mb-8 animate-fade-in">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
+              <Settings className="w-4 h-4 text-rose-500" />
+              Keepsake Settings
+            </h3>
+            <button
+              onClick={() => setShowSettings(false)}
+              className="text-stone-400 hover:text-stone-600"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Change PIN Form */}
+            <form onSubmit={handleChangePin} className="space-y-3">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                Change Studio PIN
+              </h4>
+              <input
+                type="password"
+                placeholder="Current PIN"
+                value={oldPin}
+                onChange={(e) => setOldPin(e.target.value)}
+                className="w-full text-xs p-2.5 rounded-xl bg-cream-50 border border-stone-200 focus:outline-none focus:border-rose-400"
+              />
+              <input
+                type="password"
+                placeholder="New PIN (e.g. 1314 or 520)"
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value)}
+                className="w-full text-xs p-2.5 rounded-xl bg-cream-50 border border-stone-200 focus:outline-none focus:border-rose-400"
+              />
+              <button
+                type="submit"
+                className="w-full py-2 rounded-xl bg-rose-500 text-white text-xs font-medium hover:bg-rose-600 transition-colors"
+              >
+                Update PIN
+              </button>
+              {pinChangeMsg && (
+                <p className={`text-xs ${pinChangeMsg.type === 'success' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {pinChangeMsg.text}
+                </p>
+              )}
+            </form>
+
+            {/* Relationship Start Date for Counter */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                Relationship Start Date
+              </h4>
+              <p className="text-xs text-stone-400">
+                Used to compute the "Days with You" counter in the header & hero.
+              </p>
+              <input
+                type="date"
+                value={relationshipStartDate}
+                onChange={(e) => setRelationshipStartDate(e.target.value)}
+                className="w-full text-xs p-2.5 rounded-xl bg-cream-50 border border-stone-200 focus:outline-none focus:border-rose-400 text-stone-700"
+              />
+              <p className="text-[11px] text-stone-400">
+                Currently tracking since {relationshipStartDate}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Memory Creation / Editing Form */}
+      <div className="bg-white/95 rounded-3xl p-6 sm:p-8 shadow-polaroid border border-rosegold-100 mb-12">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="font-serif text-2xl font-bold text-stone-900 flex items-center gap-2">
+            {editingId ? (
+              <>
+                <Edit3 className="w-5 h-5 text-rose-500" />
+                Edit Milestone Memory
+              </>
+            ) : (
+              <>
+                <Plus className="w-5 h-5 text-rose-500" />
+                Add New Milestone Memory
+              </>
+            )}
+          </h3>
+
+          {editingId && (
+            <button
+              onClick={handleCancelEdit}
+              className="text-xs text-stone-500 hover:text-stone-800 underline"
+            >
+              Cancel Edit
+            </button>
+          )}
+        </div>
+
+        <form onSubmit={handleSubmitMemory} className="space-y-5">
+          {/* Title & Date */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                Milestone Title *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. First Date at the Rainy Day Cafe"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full p-2.5 text-sm rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                Date Displayed
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. April 14, 2024 or Summer 2024"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full p-2.5 text-sm rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300"
+              />
+            </div>
+          </div>
+
+          {/* Location & Mood Emoji */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                Location Tag
+              </label>
+              <div className="relative">
+                <MapPin className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="e.g. Kyoto Riverbank & Botanic Garden"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full pl-9 pr-3 p-2.5 text-sm rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                Mood Emoji
+              </label>
+              <input
+                type="text"
+                maxLength={4}
+                value={moodEmoji}
+                onChange={(e) => setMoodEmoji(e.target.value)}
+                placeholder="🌸"
+                className="w-full p-2.5 text-center text-lg rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300"
+              />
+            </div>
+          </div>
+
+          {/* Tags */}
+          <div>
+            <label className="block text-xs font-semibold text-stone-700 mb-1">
+              Milestone Tags
+            </label>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              {tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="text-xs bg-rose-50 text-rose-700 px-3 py-1 rounded-full border border-rose-200 flex items-center gap-1.5"
+                >
+                  #{tag}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveTag(tag)}
+                    className="hover:text-rose-900"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Add tag (e.g. Anniversary, Stargazing)..."
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddTag();
+                  }
+                }}
+                className="flex-1 p-2 text-xs rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400"
+              />
+              <button
+                type="button"
+                onClick={handleAddTag}
+                className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium"
+              >
+                Add Tag
+              </button>
+            </div>
+          </div>
+
+          {/* Personal Note / Love Letter */}
+          <div>
+            <label className="block text-xs font-semibold text-stone-700 mb-1">
+              Personal Love Note / Story *
+            </label>
+            <textarea
+              required
+              rows={4}
+              placeholder="Write the heartfelt story of this milestone..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full p-3 text-sm rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300 font-sans leading-relaxed text-stone-800"
+            />
+          </div>
+
+          {/* Multi-Photo Album Inputs & Previews */}
+          <div className="pt-2">
+            <label className="block text-xs font-semibold text-stone-700 mb-2">
+              Milestone Photos (Upload or Paste URLs)
+            </label>
+
+            {/* Inputs: File upload and URL */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-rose-200 hover:border-rose-400 rounded-2xl bg-rose-50/30 cursor-pointer transition-colors group">
+                <ImageIcon className="w-6 h-6 text-rose-400 mb-1 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-semibold text-rose-700">
+                  Upload Photos from Device
+                </span>
+                <span className="text-[10px] text-stone-400">Multiple files supported</span>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+              </label>
+
+              <div className="flex flex-col justify-center space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    placeholder="Or paste photo image URL..."
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    className="flex-1 p-2 text-xs rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddPhotoUrl}
+                    className="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium"
+                  >
+                    Add
+                  </button>
+                </div>
+                <p className="text-[10px] text-stone-400">
+                  Pro-tip: Unsplash or your cloud photo links work instantly!
+                </p>
+              </div>
+            </div>
+
+            {/* Photo Previews */}
+            {photos.length > 0 && (
+              <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
+                {photos.map((url, idx) => (
+                  <div
+                    key={idx}
+                    className="relative flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border border-stone-200 group shadow-xs"
+                  >
+                    <img src={url} alt="Preview" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePhoto(idx)}
+                      className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white hover:bg-rose-600 transition-colors"
+                      title="Remove photo"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                    {idx === 0 && (
+                      <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded font-mono">
+                        Cover
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Submit Button */}
+          <div className="pt-4 flex items-center justify-end space-x-3">
+            {editingId && (
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                className="px-5 py-2.5 rounded-full border border-stone-300 text-stone-600 hover:bg-stone-50 text-xs font-semibold transition-all"
+              >
+                Cancel
+              </button>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-7 py-3 rounded-full bg-gradient-to-r from-rose-500 to-rose-400 text-white font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center space-x-2"
+            >
+              <Heart className="w-4 h-4 fill-white" />
+              <span>{editingId ? 'Update Memory' : 'Save Milestone Memory'}</span>
+            </button>
+          </div>
+
+          {formSuccess && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center space-x-2 animate-fade-in">
+              <Check className="w-4 h-4 text-emerald-600" />
+              <span>Milestone successfully saved to Memory Lane!</span>
+            </div>
+          )}
+        </form>
+      </div>
+
+      {/* Existing Curated Memories Management List */}
+      <div>
+        <h3 className="font-serif text-2xl font-bold text-stone-900 mb-4">
+          All Curated Milestones ({memories.length})
+        </h3>
+        <div className="space-y-4">
+          {memories.map((mem) => (
+            <div
+              key={mem.id}
+              className="bg-white rounded-2xl p-4 border border-stone-200 flex items-center justify-between gap-4 shadow-xs hover:shadow-sm transition-all"
+            >
+              <div className="flex items-center space-x-4 min-w-0">
+                <div className="w-14 h-14 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0">
+                  <img
+                    src={mem.photos[0] || 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=200&auto=format&fit=crop'}
+                    alt={mem.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-serif font-semibold text-stone-900 text-base truncate">
+                    {mem.title}
+                  </h4>
+                  <p className="text-xs text-stone-500 flex items-center gap-2">
+                    <span>{mem.date}</span>
+                    <span>•</span>
+                    <span>{mem.photos.length} photos</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2 flex-shrink-0">
+                <button
+                  onClick={() => handleStartEdit(mem)}
+                  title="Edit Memory"
+                  className="p-2 rounded-lg bg-stone-50 hover:bg-rose-50 hover:text-rose-600 text-stone-600 transition-colors"
+                >
+                  <Edit3 className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => {
+                    if (confirm(`Delete "${mem.title}"?`)) {
+                      deleteMemory(mem.id);
+                    }
+                  }}
+                  title="Delete Memory"
+                  className="p-2 rounded-lg bg-stone-50 hover:bg-rose-50 hover:text-rose-600 text-stone-400 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,24 @@
+export interface Memory {
+  id: string;
+  title: string;
+  date: string;
+  location: string;
+  tags: string[];
+  description: string;
+  photos: string[];
+  moodEmoji?: string;
+  createdAt: number;
+}
+
+export interface CapturedSnap {
+  id: string;
+  imageData: string; // Base64 Data URL
+  caption: string;
+  timestamp: string; // Formatted date & time
+  createdAt: number;
+  moodEmoji?: string;
+  filter?: 'normal' | 'warm' | 'rose' | 'vintage' | 'bw';
+  frameStyle?: 'polaroid' | 'classic' | 'blush' | 'film';
+}
+
+export type ActiveTab = 'home' | 'camera' | 'snaps' | 'admin';
