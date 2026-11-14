@@ -9,7 +9,7 @@ interface PetalItem {
   size: number;
   opacity: number;
   rotation: number;
-  type: 'heart' | 'lavender-petal' | 'pink-petal' | 'turquoise-sparkle';
+  type: 'heart' | 'bibble-petal' | 'lavender-petal' | 'turquoise-sparkle';
 }
 
 export const FloatingPetals: React.FC = () => {
@@ -17,7 +17,7 @@ export const FloatingPetals: React.FC = () => {
 
   const items = useMemo(() => {
     const list: PetalItem[] = [];
-    const count = 24;
+    const count = 26;
     for (let i = 0; i < count; i++) {
       const typeMod = i % 4;
       list.push({
@@ -25,16 +25,16 @@ export const FloatingPetals: React.FC = () => {
         left: Math.random() * 100,
         animationDuration: 10 + Math.random() * 12,
         delay: Math.random() * 10,
-        size: 10 + Math.random() * 14,
-        opacity: 0.3 + Math.random() * 0.45,
+        size: 11 + Math.random() * 15,
+        opacity: 0.35 + Math.random() * 0.45,
         rotation: Math.random() * 360,
         type:
           typeMod === 0
             ? 'heart'
             : typeMod === 1
-            ? 'lavender-petal'
+            ? 'bibble-petal'
             : typeMod === 2
-            ? 'pink-petal'
+            ? 'lavender-petal'
             : 'turquoise-sparkle',
       });
     }
@@ -61,24 +61,26 @@ export const FloatingPetals: React.FC = () => {
               width={item.size}
               height={item.size}
               viewBox="0 0 24 24"
-              fill="rgba(244, 63, 94, 0.7)" // Hot Pink heart
+              fill="rgba(244, 63, 94, 0.75)" // Hot Pink heart
               style={{ transform: `rotate(${item.rotation}deg)` }}
             >
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>
-          ) : item.type === 'lavender-petal' ? (
+          ) : item.type === 'bibble-petal' ? (
+            /* Signature Bibble Double Tulip Petal: Blend of Turquoise Cyan, Sky Blue, and Hot Pink */
             <div
-              className="bg-gradient-to-tr from-lavender-400 to-lavender-200 rounded-full shadow-sm"
+              className="bg-gradient-to-tr from-turquoise-300 via-sky-300 to-hotpink-400 rounded-full shadow-xs"
               style={{
-                width: `${item.size * 1.2}px`,
+                width: `${item.size * 1.25}px`,
                 height: `${item.size * 0.8}px`,
                 transform: `rotate(${item.rotation}deg)`,
                 borderRadius: '60% 40% 70% 30% / 50% 60% 40% 50%',
               }}
             />
-          ) : item.type === 'pink-petal' ? (
+          ) : item.type === 'lavender-petal' ? (
+            /* Lavender / Violet Fairy Petal */
             <div
-              className="bg-gradient-to-tr from-hotpink-400 to-blush-200 rounded-full shadow-sm"
+              className="bg-gradient-to-tr from-lavender-400 to-lavender-200 rounded-full shadow-xs"
               style={{
                 width: `${item.size * 1.1}px`,
                 height: `${item.size * 0.75}px`,
@@ -87,10 +89,11 @@ export const FloatingPetals: React.FC = () => {
               }}
             />
           ) : (
+            /* Turquoise Fairy Sparkle */
             <span
-              className="text-turquoise-400 select-none drop-shadow-sm"
+              className="text-turquoise-400 select-none drop-shadow"
               style={{
-                fontSize: `${item.size * 1.1}px`,
+                fontSize: `${item.size * 1.2}px`,
                 transform: `rotate(${item.rotation}deg)`,
                 display: 'inline-block',
               }}

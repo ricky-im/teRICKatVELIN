@@ -1,13 +1,34 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, Heart, Sparkles, Camera, Search, Calendar } from 'lucide-react';
+import { ArrowDown, Heart, Sparkles, Camera, Search, Calendar, Star, Coffee } from 'lucide-react';
 import { useKeepsake } from '../context/KeepsakeContext';
 import { MemoryCard } from '../components/MemoryCard';
+
+// Curated high-res Bibble flower wallpapers (viral dyed double tulips & fairytopia blooms)
+const BIBBLE_FLOWER_WALLPAPERS = [
+  {
+    id: 'bibble-tulip',
+    name: 'Bibble Double Tulip',
+    url: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?q=85&w=2560&auto=format&fit=crop',
+  },
+  {
+    id: 'fairytopia-fluff',
+    name: 'Fairytopia Double Bloom',
+    url: 'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?q=85&w=2560&auto=format&fit=crop',
+  },
+  {
+    id: 'pastel-peony',
+    name: 'Cyan & Violet Petals',
+    url: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=85&w=2560&auto=format&fit=crop',
+  },
+];
 
 export const Home: React.FC = () => {
   const { memories, setActiveTab, relationshipStartDate } = useKeepsake();
   const [selectedTag, setSelectedTag] = useState<string>('All');
+  const [momentFilter, setMomentFilter] = useState<'all' | 'big' | 'ordinary'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activeWallpaperIdx, setActiveWallpaperIdx] = useState<number>(0);
 
   // Collect all unique tags
   const allTags = useMemo(() => {
@@ -16,18 +37,29 @@ export const Home: React.FC = () => {
     return ['All', ...Array.from(tagsSet)];
   }, [memories]);
 
+  // Counts
+  const bigMomentsCount = useMemo(() => memories.filter(m => m.importance !== 'ordinary').length, [memories]);
+  const ordinaryMomentsCount = useMemo(() => memories.filter(m => m.importance === 'ordinary').length, [memories]);
+
   // Filter memories
   const filteredMemories = useMemo(() => {
     return memories.filter(memory => {
+      const isBig = memory.importance !== 'ordinary';
+      const matchesType =
+        momentFilter === 'all' ||
+        (momentFilter === 'big' && isBig) ||
+        (momentFilter === 'ordinary' && !isBig);
+
       const matchesTag = selectedTag === 'All' || memory.tags.includes(selectedTag);
       const matchesSearch =
         searchQuery.trim() === '' ||
         memory.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         memory.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         memory.location.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesTag && matchesSearch;
+
+      return matchesType && matchesTag && matchesSearch;
     });
-  }, [memories, selectedTag, searchQuery]);
+  }, [memories, momentFilter, selectedTag, searchQuery]);
 
   const scrollToMemories = () => {
     const el = document.getElementById('memory-lane-section');
@@ -47,28 +79,48 @@ export const Home: React.FC = () => {
     }
   }, [relationshipStartDate]);
 
+  const currentWallpaper = BIBBLE_FLOWER_WALLPAPERS[activeWallpaperIdx] || BIBBLE_FLOWER_WALLPAPERS[0];
+
   return (
     <div className="min-h-screen pb-28">
-      {/* 1. HERO SECTION: FULL-SCREEN DELICATE FLOWER BACKGROUND */}
+      {/* 1. HERO SECTION: FULL-SCREEN BIBBLE FLOWER BACKGROUND */}
       <section className="relative min-h-[95vh] sm:min-h-screen w-full flex flex-col items-center justify-center text-center px-4 overflow-hidden">
-        {/* Full-Screen Flower Image */}
+        {/* Full-Screen Bibble Flower Image */}
         <div className="absolute inset-0 w-full h-full z-0 select-none overflow-hidden">
           <img
-            src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=85&w=2560&auto=format&fit=crop"
-            alt="Delicate Romantic Blooms Background"
-            className="w-full h-full object-cover object-center scale-105 transform animate-pulse-subtle"
+            src={currentWallpaper.url}
+            alt={currentWallpaper.name}
+            className="w-full h-full object-cover object-center scale-105 transform animate-pulse-subtle transition-all duration-1000"
             loading="eager"
           />
 
-          {/* Dreamy Palette Vignette & Atmospheric Gradients: Deep Purple, Hot Pink, Turquoise, Lavender */}
-          <div className="absolute inset-0 bg-gradient-to-b from-deeppurple-950/85 via-deeppurple-900/65 to-deeppurple-950/90" />
+          {/* Dreamy Bibble Color Overlay: Deep Purple, Lavender, Hot Pink & Turquoise Glow */}
+          <div className="absolute inset-0 bg-gradient-to-b from-deeppurple-950/80 via-deeppurple-900/60 to-deeppurple-950/90" />
           <div
-            className="absolute inset-0 opacity-40 mix-blend-screen pointer-events-none"
+            className="absolute inset-0 opacity-45 mix-blend-screen pointer-events-none"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 20% 30%, rgba(45, 212, 191, 0.4) 0%, transparent 60%), radial-gradient(circle at 80% 70%, rgba(244, 63, 94, 0.45) 0%, transparent 60%)',
+                'radial-gradient(circle at 15% 25%, rgba(45, 212, 191, 0.45) 0%, transparent 55%), radial-gradient(circle at 85% 75%, rgba(244, 63, 94, 0.5) 0%, transparent 60%)',
             }}
           />
+        </div>
+
+        {/* Wallpaper Switcher Pill (Top Right on Hero) */}
+        <div className="absolute top-20 right-4 sm:right-6 z-20 flex items-center space-x-1.5 bg-black/40 backdrop-blur-md border border-white/20 p-1 rounded-full">
+          {BIBBLE_FLOWER_WALLPAPERS.map((wp, idx) => (
+            <button
+              key={wp.id}
+              onClick={() => setActiveWallpaperIdx(idx)}
+              title={wp.name}
+              className={`text-[10px] sm:text-xs px-2.5 py-1 rounded-full font-medium transition-all ${
+                activeWallpaperIdx === idx
+                  ? 'bg-turquoise-400 text-deeppurple-950 font-bold shadow'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              🌸 {wp.name.split(' ')[0]}
+            </button>
+          ))}
         </div>
 
         {/* Centered Hero Content */}
@@ -78,11 +130,11 @@ export const Home: React.FC = () => {
           transition={{ duration: 0.9, ease: 'easeOut' }}
           className="relative z-10 max-w-3xl mx-auto flex flex-col items-center text-white pt-10 sm:pt-0"
         >
-          {/* Subtle romance pill with Turquoise & Lavender sparkles */}
+          {/* Romance pill highlighting the Bibble Flower Theme */}
           <div className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md border border-white/25 px-4 py-1.5 rounded-full shadow-lg mb-6 text-turquoise-300">
             <Sparkles className="w-4 h-4 text-turquoise-400 animate-spin-slow" />
             <span className="text-xs sm:text-sm font-serif italic text-white tracking-wide">
-              For You • Our Story in Light & Petals
+              Bibble Flower Sanctuary • For You
             </span>
             <Heart className="w-3.5 h-3.5 text-hotpink-400 fill-hotpink-400 animate-pulse" />
           </div>
@@ -93,7 +145,7 @@ export const Home: React.FC = () => {
           </h1>
 
           <p className="font-cormorant italic text-xl sm:text-3xl text-lavender-100 max-w-xl mx-auto leading-relaxed mb-8 drop-shadow font-normal">
-            Every smile, every quiet evening, and every moment I fall in love with you all over again.
+            From our grandest milestones to our sweetest ordinary moments, every second with you is magic.
           </p>
 
           {/* Glassmorphic White Counter Card (Turquoise, Hot Pink, Lavender accents) */}
@@ -113,7 +165,7 @@ export const Home: React.FC = () => {
                   {memories.length}
                 </span>
                 <p className="text-xs text-lavender-200 uppercase tracking-widest mt-1 font-medium">
-                  Milestones
+                  Moments
                 </p>
               </div>
               <div className="h-10 w-[1px] bg-white/25" />
@@ -153,7 +205,7 @@ export const Home: React.FC = () => {
             className="group flex flex-col items-center text-xs uppercase tracking-widest text-lavender-200 hover:text-white transition-colors focus:outline-none"
           >
             <span className="font-serif italic text-xs mb-1.5 opacity-80">
-              Scroll to our memories
+              Scroll to our moments
             </span>
             <motion.div
               animate={{ y: [0, 8, 0] }}
@@ -169,17 +221,55 @@ export const Home: React.FC = () => {
       {/* 2. MEMORY FRAME / LANE (ON SCROLL) */}
       <section id="memory-lane-section" className="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-10">
+        <div className="text-center max-w-2xl mx-auto mb-8">
           <div className="inline-flex items-center space-x-1.5 text-hotpink-500 text-xs font-semibold uppercase tracking-wider mb-2 bg-hotpink-50 px-3 py-1 rounded-full border border-hotpink-100">
             <Heart className="w-3.5 h-3.5 fill-hotpink-500 text-hotpink-500" />
-            <span>Cherished Milestones</span>
+            <span>Big Milestones & Sweet Ordinary Days</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-5xl font-bold text-deeppurple-950 tracking-tight mb-3">
             Our Memory Lane
           </h2>
           <p className="text-stone-600 font-cormorant italic text-lg sm:text-xl">
-            A timeline of the moments that made us who we are together.
+            Because our love is built on both the unforgettable adventures and the quiet coffee cups.
           </p>
+        </div>
+
+        {/* 🌟 MOMENT IMPORTANCE TOGGLE TABS (Big vs Ordinary) */}
+        <div className="flex justify-center mb-6">
+          <div className="inline-flex p-1.5 bg-lavender-100/80 rounded-full border border-lavender-200 shadow-inner">
+            <button
+              onClick={() => setMomentFilter('all')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                momentFilter === 'all'
+                  ? 'bg-white text-deeppurple-950 shadow-xs'
+                  : 'text-deeppurple-700 hover:text-deeppurple-950'
+              }`}
+            >
+              All Moments ({memories.length})
+            </button>
+            <button
+              onClick={() => setMomentFilter('big')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center space-x-1.5 ${
+                momentFilter === 'big'
+                  ? 'bg-gradient-to-r from-turquoise-500 to-sky-500 text-white shadow-xs'
+                  : 'text-deeppurple-700 hover:text-deeppurple-950'
+              }`}
+            >
+              <Star className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300" />
+              <span>Big Moments ({bigMomentsCount})</span>
+            </button>
+            <button
+              onClick={() => setMomentFilter('ordinary')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center space-x-1.5 ${
+                momentFilter === 'ordinary'
+                  ? 'bg-gradient-to-r from-hotpink-500 to-pink-500 text-white shadow-xs'
+                  : 'text-deeppurple-700 hover:text-deeppurple-950'
+              }`}
+            >
+              <Coffee className="w-3.5 h-3.5" />
+              <span>Sweet Ordinary ({ordinaryMomentsCount})</span>
+            </button>
+          </div>
         </div>
 
         {/* Filter & Search Bar */}
@@ -206,7 +296,7 @@ export const Home: React.FC = () => {
             <Search className="w-4 h-4 text-lavender-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search memories..."
+              placeholder="Search moments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-1.5 text-xs sm:text-sm rounded-full bg-lavender-50/50 border border-lavender-200 focus:outline-none focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300 transition-all text-deeppurple-900 placeholder:text-lavender-400"
@@ -214,9 +304,9 @@ export const Home: React.FC = () => {
           </div>
         </div>
 
-        {/* Memory Cards List */}
+        {/* Memory Cards Feed */}
         {filteredMemories.length > 0 ? (
-          <div className="space-y-8 sm:space-y-12">
+          <div className="space-y-8 sm:space-y-10">
             {filteredMemories.map((memory) => (
               <MemoryCard key={memory.id} memory={memory} />
             ))}
@@ -227,14 +317,15 @@ export const Home: React.FC = () => {
               <Calendar className="w-6 h-6" />
             </div>
             <h3 className="font-serif text-lg font-semibold text-deeppurple-900 mb-1">
-              No memories found
+              No moments found
             </h3>
             <p className="text-xs text-stone-500 mb-4">
-              Try choosing a different tag or clearing your search query.
+              Try choosing a different filter or clearing your search query.
             </p>
             <button
               onClick={() => {
                 setSelectedTag('All');
+                setMomentFilter('all');
                 setSearchQuery('');
               }}
               className="text-xs text-turquoise-600 underline font-medium"

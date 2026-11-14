@@ -7,6 +7,7 @@ export interface Memory {
   description: string;
   photos: string[];
   moodEmoji?: string;
+  importance?: 'big' | 'ordinary'; // Big Milestone vs Sweet Everyday Moment
   createdAt: number;
 }
 

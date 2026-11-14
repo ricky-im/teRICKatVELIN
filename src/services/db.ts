@@ -128,6 +128,10 @@ class KeepsakeDB {
 
       request.onsuccess = () => {
         const list = (request.result as Memory[]) || [];
+        // Ensure importance is set
+        list.forEach(m => {
+          if (!m.importance) m.importance = 'big';
+        });
         // Sort descending by createdAt
         list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         resolve(list);

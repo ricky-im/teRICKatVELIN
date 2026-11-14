@@ -45,6 +45,7 @@ export const AdminStudio: React.FC = () => {
   const [tags, setTags] = useState<string[]>(['First Date', 'Special Moment']);
   const [description, setDescription] = useState('');
   const [moodEmoji, setMoodEmoji] = useState('🌸');
+  const [importance, setImportance] = useState<'big' | 'ordinary'>('big');
   const [photos, setPhotos] = useState<string[]>([]);
   const [urlInput, setUrlInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -117,6 +118,7 @@ export const AdminStudio: React.FC = () => {
     setTags(mem.tags);
     setDescription(mem.description);
     setMoodEmoji(mem.moodEmoji || '🌸');
+    setImportance(mem.importance || 'big');
     setPhotos(mem.photos);
     window.scrollTo({ top: 100, behavior: 'smooth' });
   };
@@ -133,6 +135,7 @@ export const AdminStudio: React.FC = () => {
     setTags(['Special Moment']);
     setDescription('');
     setMoodEmoji('🌸');
+    setImportance('big');
     setPhotos([]);
     setUrlInput('');
   };
@@ -155,6 +158,7 @@ export const AdminStudio: React.FC = () => {
           tags: tags.length > 0 ? tags : ['Milestone'],
           description: description.trim(),
           moodEmoji,
+          importance,
           photos: photos.length > 0 ? photos : ['https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=1200&auto=format&fit=crop'],
         });
         setEditingId(null);
@@ -166,6 +170,7 @@ export const AdminStudio: React.FC = () => {
           tags: tags.length > 0 ? tags : ['Milestone'],
           description: description.trim(),
           moodEmoji,
+          importance,
           photos: photos.length > 0 ? photos : ['https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=1200&auto=format&fit=crop'],
         });
       }
@@ -524,6 +529,54 @@ export const AdminStudio: React.FC = () => {
         </div>
 
         <form onSubmit={handleSubmitMemory} className="space-y-5">
+          {/* Moment Importance Selector (Big vs Ordinary) */}
+          <div>
+            <label className="block text-xs font-semibold text-deeppurple-900 mb-1.5">
+              Moment Scale / Display Style
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setImportance('big')}
+                className={`p-3 rounded-2xl border text-left flex items-start space-x-3 transition-all ${
+                  importance === 'big'
+                    ? 'border-turquoise-400 bg-turquoise-50/50 ring-2 ring-turquoise-400/30'
+                    : 'border-lavender-200 bg-lavender-50/30 hover:bg-lavender-50'
+                }`}
+              >
+                <div className={`p-2 rounded-xl text-xs ${importance === 'big' ? 'bg-turquoise-500 text-white' : 'bg-lavender-100 text-deeppurple-700'}`}>
+                  ⭐️
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-deeppurple-950 block">Big Moment (Featured)</span>
+                  <span className="text-[11px] text-stone-500">
+                    Grand expansive card for first dates, anniversaries, proposals, and big trips.
+                  </span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setImportance('ordinary')}
+                className={`p-3 rounded-2xl border text-left flex items-start space-x-3 transition-all ${
+                  importance === 'ordinary'
+                    ? 'border-hotpink-400 bg-blush-50/50 ring-2 ring-hotpink-400/30'
+                    : 'border-lavender-200 bg-lavender-50/30 hover:bg-lavender-50'
+                }`}
+              >
+                <div className={`p-2 rounded-xl text-xs ${importance === 'ordinary' ? 'bg-hotpink-500 text-white' : 'bg-lavender-100 text-deeppurple-700'}`}>
+                  ☕️
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-deeppurple-950 block">Ordinary Moment (Sweet)</span>
+                  <span className="text-[11px] text-stone-500">
+                    Compact, charming polaroid card for little sweet things, funny laughs, and cozy evenings.
+                  </span>
+                </div>
+              </button>
+            </div>
+          </div>
+
           {/* Title & Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -772,9 +825,18 @@ export const AdminStudio: React.FC = () => {
                   />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-serif font-semibold text-deeppurple-950 text-base truncate">
-                    {mem.title}
-                  </h4>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-serif font-semibold text-deeppurple-950 text-base truncate">
+                      {mem.title}
+                    </h4>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                      mem.importance === 'ordinary'
+                        ? 'bg-lavender-100 text-deeppurple-700'
+                        : 'bg-turquoise-100 text-turquoise-800'
+                    }`}>
+                      {mem.importance === 'ordinary' ? '☕️ Ordinary' : '⭐️ Big'}
+                    </span>
+                  </div>
                   <p className="text-xs text-lavender-500 flex items-center gap-2">
                     <span>{mem.date}</span>
                     <span>•</span>
