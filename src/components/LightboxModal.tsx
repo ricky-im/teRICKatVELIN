@@ -52,7 +52,7 @@ export const LightboxModal: React.FC = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/90 backdrop-blur-md p-4 sm:p-6"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-deeppurple-950/92 backdrop-blur-md p-4 sm:p-6"
         onClick={closeLightbox}
       >
         {/* Top Control Bar */}
@@ -61,12 +61,12 @@ export const LightboxModal: React.FC = () => {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center space-x-2">
-            <Heart className="w-5 h-5 text-rose-400 fill-rose-400" />
-            <span className="font-serif italic text-sm tracking-wide text-rose-200">
+            <Heart className="w-5 h-5 text-hotpink-400 fill-hotpink-400" />
+            <span className="font-serif italic text-sm tracking-wide text-lavender-200">
               {title || 'Cherished Moment'}
             </span>
             {images.length > 1 && (
-              <span className="text-xs bg-white/10 px-2.5 py-1 rounded-full text-stone-300">
+              <span className="text-xs bg-white/10 px-2.5 py-1 rounded-full text-turquoise-300 font-medium">
                 {currentIndex + 1} / {images.length}
               </span>
             )}
@@ -78,12 +78,12 @@ export const LightboxModal: React.FC = () => {
               title="Download photo"
               className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
             >
-              <Download className="w-5 h-5" />
+              <Download className="w-5 h-5 text-turquoise-300" />
             </button>
             <button
               onClick={closeLightbox}
               title="Close (Esc)"
-              className="p-2.5 rounded-full bg-white/10 hover:bg-rose-500/80 transition-colors text-white"
+              className="p-2.5 rounded-full bg-white/10 hover:bg-hotpink-600 transition-colors text-white"
             >
               <X className="w-5 h-5" />
             </button>
@@ -97,7 +97,7 @@ export const LightboxModal: React.FC = () => {
               e.stopPropagation();
               handlePrev();
             }}
-            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 hover:bg-black/70 text-white transition-all backdrop-blur-sm z-20"
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white transition-all backdrop-blur-sm z-20"
             aria-label="Previous photo"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -111,7 +111,7 @@ export const LightboxModal: React.FC = () => {
               e.stopPropagation();
               handleNext();
             }}
-            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 hover:bg-black/70 text-white transition-all backdrop-blur-sm z-20"
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white transition-all backdrop-blur-sm z-20"
             aria-label="Next photo"
           >
             <ChevronRight className="w-6 h-6" />
@@ -127,7 +127,7 @@ export const LightboxModal: React.FC = () => {
           className="relative max-w-4xl max-h-[85vh] flex flex-col items-center pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="relative group overflow-hidden rounded-2xl shadow-2xl bg-stone-900 border border-white/10 max-h-[72vh] flex items-center justify-center">
+          <div className="relative group overflow-hidden rounded-2xl shadow-2xl bg-black border border-white/15 max-h-[72vh] flex items-center justify-center">
             <img
               src={currentImage}
               alt={title || 'Memory photo'}
@@ -138,7 +138,7 @@ export const LightboxModal: React.FC = () => {
           {/* Caption / Note if provided */}
           {caption && (
             <div className="mt-3 text-center max-w-lg px-4">
-              <p className="font-handwriting text-xl sm:text-2xl text-rose-100 drop-shadow leading-relaxed">
+              <p className="font-handwriting text-xl sm:text-2xl text-lavender-100 drop-shadow leading-relaxed">
                 "{caption}"
               </p>
             </div>
@@ -153,7 +153,7 @@ export const LightboxModal: React.FC = () => {
                   onClick={() => openLightbox(images, idx, title, caption)}
                   className={`relative flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden border-2 transition-all ${
                     idx === currentIndex
-                      ? 'border-rose-400 scale-105 shadow-lg'
+                      ? 'border-turquoise-400 scale-105 shadow-lg shadow-turquoise-400/30'
                       : 'border-transparent opacity-50 hover:opacity-100'
                   }`}
                 >

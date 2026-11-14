@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Memory, CapturedSnap, ActiveTab } from '../types';
-import { INITIAL_MEMORIES, INITIAL_SNAPS } from '../data/mockData';
+import { dbService, DatabaseStats } from '../services/db';
 
 interface KeepsakeContextType {
   // Navigation
@@ -10,20 +10,20 @@ interface KeepsakeContextType {
   // Memories
   memories: Memory[];
   addMemory: (memory: Omit<Memory, 'id' | 'createdAt'>) => Promise<boolean>;
-  deleteMemory: (id: string) => void;
-  updateMemory: (id: string, updated: Partial<Memory>) => void;
+  deleteMemory: (id: string) => Promise<void>;
+  updateMemory: (id: string, updated: Partial<Memory>) => Promise<void>;
 
   // Captured Snaps
   snaps: CapturedSnap[];
   addSnap: (snap: Omit<CapturedSnap, 'id' | 'createdAt'>) => Promise<boolean>;
-  deleteSnap: (id: string) => void;
+  deleteSnap: (id: string) => Promise<void>;
 
   // Admin PIN / Lock
   isAdminUnlocked: boolean;
   unlockAdmin: (pin: string) => boolean;
   lockAdmin: () => void;
   adminPin: string;
-  updateAdminPin: (oldPin: string, newPin: string) => boolean;
+  updateAdminPin: (oldPin: string, newPin: string) => Promise<boolean>;
 
   // Lightbox
   lightboxState: {
@@ -38,18 +38,16 @@ interface KeepsakeContextType {
 
   // Settings & Romantic touch
   relationshipStartDate: string;
-  setRelationshipStartDate: (date: string) => void;
+  setRelationshipStartDate: (date: string) => Promise<void>;
   floatingPetalsEnabled: boolean;
   setFloatingPetalsEnabled: (enabled: boolean | ((prev: boolean) => boolean)) => void;
-}
 
-const STORAGE_KEYS = {
-  MEMORIES: 'romantic_memories_v1',
-  SNAPS: 'romantic_snaps_v1',
-  PIN: 'romantic_admin_pin_v1',
-  START_DATE: 'romantic_start_date_v1',
-  PETALS: 'romantic_petals_v1',
-};
+  // Database Management
+  dbStats: DatabaseStats | null;
+  refreshDbStats: () => Promise<void>;
+  exportBackup: () => Promise<string>;
+  importBackup: (jsonString: string) => Promise<{ success: boolean; message: string }>;
+}
 
 const DEFAULT_PIN = '0000';
 const DEFAULT_START_DATE = '2024-04-14';
@@ -59,50 +57,14 @@ const KeepsakeContext = createContext<KeepsakeContextType | undefined>(undefined
 export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
 
-  // Memories state
-  const [memories, setMemories] = useState<Memory[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.MEMORIES);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.warn('Failed to parse stored memories, falling back to initial data', e);
-    }
-    return INITIAL_MEMORIES;
-  });
-
-  // Snaps state
-  const [snaps, setSnaps] = useState<CapturedSnap[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.SNAPS);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.warn('Failed to parse stored snaps, falling back to initial data', e);
-    }
-    return INITIAL_SNAPS;
-  });
-
-  // Admin PIN & Lock
-  const [adminPin, setAdminPin] = useState<string>(() => {
-    return localStorage.getItem(STORAGE_KEYS.PIN) || DEFAULT_PIN;
-  });
+  // Memories & Snaps state (hydrated from IndexedDB)
+  const [memories, setMemories] = useState<Memory[]>([]);
+  const [snaps, setSnaps] = useState<CapturedSnap[]>([]);
+  const [adminPin, setAdminPin] = useState<string>(DEFAULT_PIN);
   const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(false);
-
-  // Relationship Start Date for Counter
-  const [relationshipStartDate, setRelationshipStartDateState] = useState<string>(() => {
-    return localStorage.getItem(STORAGE_KEYS.START_DATE) || DEFAULT_START_DATE;
-  });
-
-  // Ambient floating petals toggle
-  const [floatingPetalsEnabled, setFloatingPetalsEnabled] = useState<boolean>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.PETALS);
-    return saved !== null ? saved === 'true' : true;
-  });
+  const [relationshipStartDate, setRelationshipStartDateState] = useState<string>(DEFAULT_START_DATE);
+  const [floatingPetalsEnabled, setFloatingPetalsEnabled] = useState<boolean>(true);
+  const [dbStats, setDbStats] = useState<DatabaseStats | null>(null);
 
   // Fullscreen Lightbox Modal state
   const [lightboxState, setLightboxState] = useState<{
@@ -117,29 +79,45 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     currentIndex: 0,
   });
 
-  // Persist Memories
-  useEffect(() => {
+  // Load all initial data from IndexedDB
+  const refreshDbStats = useCallback(async () => {
     try {
-      localStorage.setItem(STORAGE_KEYS.MEMORIES, JSON.stringify(memories));
+      const stats = await dbService.getStats();
+      setDbStats(stats);
     } catch (e) {
-      console.error('LocalStorage error saving memories:', e);
+      console.warn('Failed to fetch DB stats', e);
     }
-  }, [memories]);
+  }, []);
 
-  // Persist Snaps
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.SNAPS, JSON.stringify(snaps));
-    } catch (e) {
-      console.error('LocalStorage error saving snaps:', e);
-    }
-  }, [snaps]);
+    const initializeDatabase = async () => {
+      try {
+        const [loadedMemories, loadedSnaps, pin, startDate] = await Promise.all([
+          dbService.getAllMemories(),
+          dbService.getAllSnaps(),
+          dbService.getSetting<string>('adminPin', DEFAULT_PIN),
+          dbService.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
+        ]);
+
+        setMemories(loadedMemories);
+        setSnaps(loadedSnaps);
+        setAdminPin(pin);
+        setRelationshipStartDateState(startDate);
+
+        await refreshDbStats();
+      } catch (err) {
+        console.error('Error initializing from IndexedDB, falling back to localStorage', err);
+      }
+    };
+
+    initializeDatabase();
+  }, [refreshDbStats]);
 
   // Persist PIN
-  const updateAdminPin = (oldPin: string, newPin: string): boolean => {
+  const updateAdminPin = async (oldPin: string, newPin: string): Promise<boolean> => {
     if (oldPin !== adminPin) return false;
     setAdminPin(newPin);
-    localStorage.setItem(STORAGE_KEYS.PIN, newPin);
+    await dbService.setSetting('adminPin', newPin);
     return true;
   };
 
@@ -155,14 +133,10 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setIsAdminUnlocked(false);
   };
 
-  const setRelationshipStartDate = (date: string) => {
+  const setRelationshipStartDate = async (date: string) => {
     setRelationshipStartDateState(date);
-    localStorage.setItem(STORAGE_KEYS.START_DATE, date);
+    await dbService.setSetting('relationshipStartDate', date);
   };
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.PETALS, String(floatingPetalsEnabled));
-  }, [floatingPetalsEnabled]);
 
   // Memory Actions
   const addMemory = async (newMemData: Omit<Memory, 'id' | 'createdAt'>): Promise<boolean> => {
@@ -172,20 +146,37 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         id: `memory-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
         createdAt: Date.now(),
       };
+      await dbService.saveMemory(newMemory);
       setMemories(prev => [newMemory, ...prev]);
+      refreshDbStats();
       return true;
     } catch (err) {
-      console.error('Error adding memory:', err);
+      console.error('Error saving memory to IndexedDB:', err);
       return false;
     }
   };
 
-  const deleteMemory = (id: string) => {
-    setMemories(prev => prev.filter(m => m.id !== id));
+  const deleteMemory = async (id: string) => {
+    try {
+      await dbService.deleteMemory(id);
+      setMemories(prev => prev.filter(m => m.id !== id));
+      refreshDbStats();
+    } catch (err) {
+      console.error('Error deleting memory from IndexedDB:', err);
+    }
   };
 
-  const updateMemory = (id: string, updated: Partial<Memory>) => {
-    setMemories(prev => prev.map(m => (m.id === id ? { ...m, ...updated } : m)));
+  const updateMemory = async (id: string, updated: Partial<Memory>) => {
+    try {
+      const existing = memories.find(m => m.id === id);
+      if (!existing) return;
+      const merged: Memory = { ...existing, ...updated };
+      await dbService.saveMemory(merged);
+      setMemories(prev => prev.map(m => (m.id === id ? merged : m)));
+      refreshDbStats();
+    } catch (err) {
+      console.error('Error updating memory in IndexedDB:', err);
+    }
   };
 
   // Snap Actions
@@ -196,16 +187,24 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         id: `snap-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
         createdAt: Date.now(),
       };
+      await dbService.saveSnap(newSnap);
       setSnaps(prev => [newSnap, ...prev]);
+      refreshDbStats();
       return true;
     } catch (err) {
-      console.error('Error adding snap:', err);
+      console.error('Error saving snap to IndexedDB:', err);
       return false;
     }
   };
 
-  const deleteSnap = (id: string) => {
-    setSnaps(prev => prev.filter(s => s.id !== id));
+  const deleteSnap = async (id: string) => {
+    try {
+      await dbService.deleteSnap(id);
+      setSnaps(prev => prev.filter(s => s.id !== id));
+      refreshDbStats();
+    } catch (err) {
+      console.error('Error deleting snap from IndexedDB:', err);
+    }
   };
 
   // Lightbox handlers
@@ -221,6 +220,29 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const closeLightbox = () => {
     setLightboxState(prev => ({ ...prev, isOpen: false }));
+  };
+
+  // Database Backup & Restore handlers
+  const exportBackup = async (): Promise<string> => {
+    return await dbService.exportDatabaseJSON();
+  };
+
+  const importBackup = async (jsonString: string): Promise<{ success: boolean; message: string }> => {
+    const res = await dbService.importDatabaseJSON(jsonString);
+    if (res.success) {
+      const [reloadedMemories, reloadedSnaps, pin, startDate] = await Promise.all([
+        dbService.getAllMemories(),
+        dbService.getAllSnaps(),
+        dbService.getSetting<string>('adminPin', DEFAULT_PIN),
+        dbService.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
+      ]);
+      setMemories(reloadedMemories);
+      setSnaps(reloadedSnaps);
+      setAdminPin(pin);
+      setRelationshipStartDateState(startDate);
+      await refreshDbStats();
+    }
+    return res;
   };
 
   return (
@@ -247,6 +269,10 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setRelationshipStartDate,
         floatingPetalsEnabled,
         setFloatingPetalsEnabled,
+        dbStats,
+        refreshDbStats,
+        exportBackup,
+        importBackup,
       }}
     >
       {children}

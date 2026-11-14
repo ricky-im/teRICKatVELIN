@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Lock, Unlock, Plus, Image as ImageIcon, Trash2, MapPin, Heart, Check, Settings, Edit3, X } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Lock, Unlock, Plus, Image as ImageIcon, Trash2, MapPin, Heart, Check, Settings, Edit3, X, Database, Download, UploadCloud, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useKeepsake } from '../context/KeepsakeContext';
 import { compressImage } from '../utils/imageCompressor';
 import { Memory } from '../types';
@@ -16,6 +16,10 @@ export const AdminStudio: React.FC = () => {
     deleteMemory,
     relationshipStartDate,
     setRelationshipStartDate,
+    dbStats,
+    refreshDbStats,
+    exportBackup,
+    importBackup,
   } = useKeepsake();
 
   // PIN Unlock State
@@ -27,6 +31,10 @@ export const AdminStudio: React.FC = () => {
   const [oldPin, setOldPin] = useState('');
   const [newPin, setNewPin] = useState('');
   const [pinChangeMsg, setPinChangeMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Database Backup / Restore State
+  const backupFileInputRef = useRef<HTMLInputElement>(null);
+  const [dbActionMsg, setDbActionMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Form State for Adding / Editing Memory
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -129,7 +137,7 @@ export const AdminStudio: React.FC = () => {
     setUrlInput('');
   };
 
-  // Save (Create or Update) Memory
+  // Save (Create or Update) Memory in IndexedDB
   const handleSubmitMemory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) {
@@ -140,7 +148,7 @@ export const AdminStudio: React.FC = () => {
     setIsSubmitting(true);
     try {
       if (editingId) {
-        updateMemory(editingId, {
+        await updateMemory(editingId, {
           title: title.trim(),
           date: date.trim() || 'Undated Moment',
           location: location.trim(),
@@ -173,9 +181,10 @@ export const AdminStudio: React.FC = () => {
   };
 
   // Change PIN handler
-  const handleChangePin = (e: React.FormEvent) => {
+  const handleChangePin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (updateAdminPin(oldPin, newPin)) {
+    const success = await updateAdminPin(oldPin, newPin);
+    if (success) {
       setPinChangeMsg({ type: 'success', text: 'PIN successfully updated!' });
       setOldPin('');
       setNewPin('');
@@ -188,20 +197,59 @@ export const AdminStudio: React.FC = () => {
     }
   };
 
+  // Export database backup handler
+  const handleExportBackup = async () => {
+    try {
+      const json = await exportBackup();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `romantic-keepsake-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setDbActionMsg({ type: 'success', text: 'Database exported successfully!' });
+      setTimeout(() => setDbActionMsg(null), 3000);
+    } catch (err) {
+      setDbActionMsg({ type: 'error', text: 'Failed to export backup.' });
+    }
+  };
+
+  // Import database backup handler
+  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const res = await importBackup(text);
+      if (res.success) {
+        setDbActionMsg({ type: 'success', text: res.message });
+      } else {
+        setDbActionMsg({ type: 'error', text: res.message });
+      }
+      setTimeout(() => setDbActionMsg(null), 4000);
+    } catch (err) {
+      setDbActionMsg({ type: 'error', text: 'Failed to parse backup file.' });
+    }
+  };
+
   // IF LOCKED: Show PIN Pad Screen
   if (!isAdminUnlocked) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4 pb-28">
-        <div className="bg-white/95 rounded-3xl p-6 sm:p-8 shadow-polaroid border border-rosegold-100 max-w-sm w-full text-center">
-          <div className="w-16 h-16 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4 border border-rose-100 shadow-sm">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-polaroid border border-lavender-200/90 max-w-sm w-full text-center">
+          <div className="w-16 h-16 rounded-full bg-lavender-50 text-turquoise-500 flex items-center justify-center mx-auto mb-4 border border-lavender-100 shadow-xs">
             <Lock className="w-7 h-7" />
           </div>
 
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-1">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-deeppurple-950 mb-1">
             Studio Passcode
           </h2>
-          <p className="text-xs text-stone-500 mb-6 font-cormorant italic text-base">
-            Enter your secret passcode to create or edit keepsake memories.
+          <p className="text-xs text-lavender-600 mb-6 font-cormorant italic text-base">
+            Enter your secret passcode to curate or edit memories.
           </p>
 
           <form onSubmit={handleUnlock} className="space-y-4">
@@ -212,67 +260,69 @@ export const AdminStudio: React.FC = () => {
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
                 placeholder="Enter PIN (Default: 0000)"
-                className={`w-full text-center text-xl tracking-[0.3em] font-mono py-3 rounded-2xl bg-cream-50 border transition-all focus:outline-none ${
+                className={`w-full text-center text-xl tracking-[0.3em] font-mono py-3 rounded-2xl bg-lavender-50/50 border transition-all focus:outline-none ${
                   pinError
-                    ? 'border-rose-500 ring-2 ring-rose-300 animate-shake'
-                    : 'border-rosegold-200 focus:border-rose-400 focus:ring-1 focus:ring-rose-300'
+                    ? 'border-hotpink-500 ring-2 ring-hotpink-300'
+                    : 'border-lavender-200 focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300'
                 }`}
                 autoFocus
               />
             </div>
 
             {pinError && (
-              <p className="text-xs text-rose-600 font-medium">
+              <p className="text-xs text-hotpink-600 font-medium">
                 Incorrect PIN. Hint: default is 0000
               </p>
             )}
 
             <button
               type="submit"
-              className="w-full py-3 rounded-full bg-gradient-to-r from-rose-500 to-rose-400 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all"
+              className="w-full py-3 rounded-full bg-gradient-to-r from-turquoise-500 via-sky-500 to-hotpink-500 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all hover:brightness-105"
             >
               Unlock Studio
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-stone-100 text-stone-400 text-xs">
+          <div className="mt-6 pt-4 border-t border-lavender-100 text-lavender-500 text-xs">
             <p>Protected so only you can curate your story ✨</p>
-            <p className="text-[11px] text-stone-400 mt-1">Default PIN: <span className="font-mono text-rose-600">0000</span></p>
+            <p className="text-[11px] text-lavender-400 mt-1">
+              Default PIN: <span className="font-mono text-hotpink-500">0000</span>
+            </p>
           </div>
         </div>
       </div>
     );
   }
 
-  // IF UNLOCKED: Show Memory Studio Form & Manager
+  // IF UNLOCKED: Show Memory Studio Form & Persistent Database Manager
   return (
     <div className="min-h-screen max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-28">
       {/* Studio Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-rosegold-100 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-lavender-200 gap-4">
         <div>
-          <div className="inline-flex items-center space-x-1.5 text-rose-600 text-xs font-semibold uppercase tracking-wider mb-1">
-            <Unlock className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center space-x-1.5 text-hotpink-500 bg-hotpink-50 border border-hotpink-100 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-1">
+            <Unlock className="w-3.5 h-3.5 text-turquoise-500" />
             <span>Unlocked Studio Mode</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900">
-            Memory Studio
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-deeppurple-950">
+            Memory Studio & Database
           </h2>
           <p className="font-cormorant italic text-stone-600 text-base">
-            Craft new milestone memories, manage photos, and personalize your story.
+            Craft new milestone memories, manage photos, and preserve your database.
           </p>
         </div>
 
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium flex items-center space-x-1.5 shadow-xs transition-colors"
+            className="px-3.5 py-2 rounded-full border border-lavender-200 bg-white hover:bg-lavender-50 text-deeppurple-800 text-xs font-medium flex items-center space-x-1.5 shadow-xs transition-colors"
           >
-            <Settings className="w-3.5 h-3.5" />
+            <Settings className="w-3.5 h-3.5 text-turquoise-500" />
             <span>Settings</span>
           </button>
           <button
             onClick={lockAdmin}
-            className="px-3.5 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium flex items-center space-x-1.5 shadow-sm transition-colors"
+            className="px-3.5 py-2 rounded-full bg-deeppurple-950 hover:bg-deeppurple-900 text-white text-xs font-medium flex items-center space-x-1.5 shadow-sm transition-colors"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Lock</span>
@@ -280,17 +330,112 @@ export const AdminStudio: React.FC = () => {
         </div>
       </div>
 
+      {/* 1. PERSISTENT DATABASE STATUS & BACKUP CARD */}
+      <div className="bg-gradient-to-r from-deeppurple-950 via-deeppurple-900 to-indigo-950 rounded-3xl p-6 text-white mb-8 shadow-xl border border-lavender-400/20">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+          <div className="flex items-center space-x-3">
+            <div className="p-3 rounded-2xl bg-white/10 text-turquoise-300 border border-white/10 shadow-inner">
+              <Database className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center space-x-2">
+                <h3 className="font-serif text-xl font-bold text-white">
+                  IndexedDB Persistent Engine
+                </h3>
+                <span className="flex items-center space-x-1 text-[10px] bg-turquoise-500/20 text-turquoise-300 border border-turquoise-400/40 px-2 py-0.5 rounded-full font-mono">
+                  <ShieldCheck className="w-3 h-3 text-turquoise-400" />
+                  <span>ONLINE</span>
+                </span>
+              </div>
+              <p className="text-xs text-lavender-200 mt-0.5">
+                Survives browser restarts with unlimited high-res image capability.
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Refresh DB Stats */}
+          <button
+            onClick={refreshDbStats}
+            title="Refresh database statistics"
+            className="self-start sm:self-auto p-2 rounded-xl bg-white/10 hover:bg-white/20 text-lavender-200 transition-colors"
+          >
+            <RefreshCw className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Database Metric Badges */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 text-center">
+          <div className="bg-white/5 rounded-2xl p-2.5 border border-white/5">
+            <span className="text-xs text-lavender-300 block">Database</span>
+            <span className="font-mono text-sm font-semibold text-turquoise-300">romantic_db</span>
+          </div>
+          <div className="bg-white/5 rounded-2xl p-2.5 border border-white/5">
+            <span className="text-xs text-lavender-300 block">Milestones</span>
+            <span className="font-serif text-lg font-bold text-white">{dbStats?.memoriesCount ?? memories.length}</span>
+          </div>
+          <div className="bg-white/5 rounded-2xl p-2.5 border border-white/5">
+            <span className="text-xs text-lavender-300 block">Snaps Saved</span>
+            <span className="font-serif text-lg font-bold text-hotpink-300">{dbStats?.snapsCount ?? 0}</span>
+          </div>
+          <div className="bg-white/5 rounded-2xl p-2.5 border border-white/5">
+            <span className="text-xs text-lavender-300 block">Storage Used</span>
+            <span className="font-mono text-sm font-semibold text-lavender-200">
+              {dbStats?.estimatedSizeBytes ? `${Math.round(dbStats.estimatedSizeBytes / 1024)} KB` : 'Active'}
+            </span>
+          </div>
+        </div>
+
+        {/* Database Backup & Restore Buttons */}
+        <div className="pt-2 flex flex-wrap items-center gap-3">
+          <button
+            onClick={handleExportBackup}
+            className="px-4 py-2 rounded-xl bg-turquoise-500 hover:bg-turquoise-400 text-deeppurple-950 font-semibold text-xs shadow-md transition-all flex items-center space-x-1.5"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export Database (.json)</span>
+          </button>
+
+          <button
+            onClick={() => backupFileInputRef.current?.click()}
+            className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs border border-white/15 transition-all flex items-center space-x-1.5"
+          >
+            <UploadCloud className="w-3.5 h-3.5" />
+            <span>Restore Backup</span>
+          </button>
+
+          <input
+            ref={backupFileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportBackup}
+            className="hidden"
+          />
+
+          {dbActionMsg && (
+            <span
+              className={`text-xs px-3 py-1 rounded-full ${
+                dbActionMsg.type === 'success'
+                  ? 'bg-turquoise-500/20 text-turquoise-300 border border-turquoise-400/40'
+                  : 'bg-hotpink-500/20 text-hotpink-300 border border-hotpink-400/40'
+              }`}
+            >
+              {dbActionMsg.text}
+            </span>
+          )}
+        </div>
+      </div>
+
       {/* Settings Panel (Change PIN & Start Date) */}
       {showSettings && (
-        <div className="bg-white rounded-3xl p-6 shadow-polaroid border border-rosegold-200 mb-8 animate-fade-in">
+        <div className="bg-white rounded-3xl p-6 shadow-polaroid border border-lavender-200 mb-8 animate-fade-in">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-              <Settings className="w-4 h-4 text-rose-500" />
+            <h3 className="font-serif text-lg font-bold text-deeppurple-950 flex items-center gap-2">
+              <Settings className="w-4 h-4 text-turquoise-500" />
               Keepsake Settings
             </h3>
             <button
               onClick={() => setShowSettings(false)}
-              className="text-stone-400 hover:text-stone-600"
+              className="text-lavender-400 hover:text-deeppurple-800"
             >
               <X className="w-5 h-5" />
             </button>
@@ -299,7 +444,7 @@ export const AdminStudio: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Change PIN Form */}
             <form onSubmit={handleChangePin} className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-deeppurple-700">
                 Change Studio PIN
               </h4>
               <input
@@ -307,23 +452,23 @@ export const AdminStudio: React.FC = () => {
                 placeholder="Current PIN"
                 value={oldPin}
                 onChange={(e) => setOldPin(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-xl bg-cream-50 border border-stone-200 focus:outline-none focus:border-rose-400"
+                className="w-full text-xs p-2.5 rounded-xl bg-lavender-50/50 border border-lavender-200 focus:outline-none focus:border-turquoise-400"
               />
               <input
                 type="password"
                 placeholder="New PIN (e.g. 1314 or 520)"
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-xl bg-cream-50 border border-stone-200 focus:outline-none focus:border-rose-400"
+                className="w-full text-xs p-2.5 rounded-xl bg-lavender-50/50 border border-lavender-200 focus:outline-none focus:border-turquoise-400"
               />
               <button
                 type="submit"
-                className="w-full py-2 rounded-xl bg-rose-500 text-white text-xs font-medium hover:bg-rose-600 transition-colors"
+                className="w-full py-2 rounded-xl bg-gradient-to-r from-turquoise-500 to-sky-500 text-white text-xs font-medium hover:brightness-105 transition-colors"
               >
                 Update PIN
               </button>
               {pinChangeMsg && (
-                <p className={`text-xs ${pinChangeMsg.type === 'success' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <p className={`text-xs ${pinChangeMsg.type === 'success' ? 'text-turquoise-700' : 'text-hotpink-600'}`}>
                   {pinChangeMsg.text}
                 </p>
               )}
@@ -331,19 +476,19 @@ export const AdminStudio: React.FC = () => {
 
             {/* Relationship Start Date for Counter */}
             <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-deeppurple-700">
                 Relationship Start Date
               </h4>
-              <p className="text-xs text-stone-400">
-                Used to compute the "Days with You" counter in the header & hero.
+              <p className="text-xs text-stone-500">
+                Used to compute the "Days with You" counter in the hero and header.
               </p>
               <input
                 type="date"
                 value={relationshipStartDate}
                 onChange={(e) => setRelationshipStartDate(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-xl bg-cream-50 border border-stone-200 focus:outline-none focus:border-rose-400 text-stone-700"
+                className="w-full text-xs p-2.5 rounded-xl bg-lavender-50/50 border border-lavender-200 focus:outline-none focus:border-turquoise-400 text-deeppurple-900"
               />
-              <p className="text-[11px] text-stone-400">
+              <p className="text-[11px] text-lavender-500">
                 Currently tracking since {relationshipStartDate}
               </p>
             </div>
@@ -352,17 +497,17 @@ export const AdminStudio: React.FC = () => {
       )}
 
       {/* Main Memory Creation / Editing Form */}
-      <div className="bg-white/95 rounded-3xl p-6 sm:p-8 shadow-polaroid border border-rosegold-100 mb-12">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-polaroid border border-lavender-200/90 mb-12">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="font-serif text-2xl font-bold text-stone-900 flex items-center gap-2">
+          <h3 className="font-serif text-2xl font-bold text-deeppurple-950 flex items-center gap-2">
             {editingId ? (
               <>
-                <Edit3 className="w-5 h-5 text-rose-500" />
+                <Edit3 className="w-5 h-5 text-hotpink-500" />
                 Edit Milestone Memory
               </>
             ) : (
               <>
-                <Plus className="w-5 h-5 text-rose-500" />
+                <Plus className="w-5 h-5 text-turquoise-500" />
                 Add New Milestone Memory
               </>
             )}
@@ -371,7 +516,7 @@ export const AdminStudio: React.FC = () => {
           {editingId && (
             <button
               onClick={handleCancelEdit}
-              className="text-xs text-stone-500 hover:text-stone-800 underline"
+              className="text-xs text-lavender-500 hover:text-deeppurple-900 underline"
             >
               Cancel Edit
             </button>
@@ -382,7 +527,7 @@ export const AdminStudio: React.FC = () => {
           {/* Title & Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-deeppurple-900 mb-1">
                 Milestone Title *
               </label>
               <input
@@ -391,12 +536,12 @@ export const AdminStudio: React.FC = () => {
                 placeholder="e.g. First Date at the Rainy Day Cafe"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full p-2.5 text-sm rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300"
+                className="w-full p-2.5 text-sm rounded-xl bg-lavender-50/40 border border-lavender-200 focus:outline-none focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300 text-deeppurple-950"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-deeppurple-900 mb-1">
                 Date Displayed
               </label>
               <input
@@ -404,7 +549,7 @@ export const AdminStudio: React.FC = () => {
                 placeholder="e.g. April 14, 2024 or Summer 2024"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full p-2.5 text-sm rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300"
+                className="w-full p-2.5 text-sm rounded-xl bg-lavender-50/40 border border-lavender-200 focus:outline-none focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300 text-deeppurple-950"
               />
             </div>
           </div>
@@ -412,23 +557,23 @@ export const AdminStudio: React.FC = () => {
           {/* Location & Mood Emoji */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-deeppurple-900 mb-1">
                 Location Tag
               </label>
               <div className="relative">
-                <MapPin className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <MapPin className="w-4 h-4 text-lavender-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="e.g. Kyoto Riverbank & Botanic Garden"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full pl-9 pr-3 p-2.5 text-sm rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300"
+                  className="w-full pl-9 pr-3 p-2.5 text-sm rounded-xl bg-lavender-50/40 border border-lavender-200 focus:outline-none focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300 text-deeppurple-950"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-deeppurple-900 mb-1">
                 Mood Emoji
               </label>
               <input
@@ -437,27 +582,27 @@ export const AdminStudio: React.FC = () => {
                 value={moodEmoji}
                 onChange={(e) => setMoodEmoji(e.target.value)}
                 placeholder="🌸"
-                className="w-full p-2.5 text-center text-lg rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300"
+                className="w-full p-2.5 text-center text-lg rounded-xl bg-lavender-50/40 border border-lavender-200 focus:outline-none focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300"
               />
             </div>
           </div>
 
           {/* Tags */}
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-deeppurple-900 mb-1">
               Milestone Tags
             </label>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="text-xs bg-rose-50 text-rose-700 px-3 py-1 rounded-full border border-rose-200 flex items-center gap-1.5"
+                  className="text-xs bg-lavender-100 text-deeppurple-800 px-3 py-1 rounded-full border border-lavender-200 flex items-center gap-1.5"
                 >
                   #{tag}
                   <button
                     type="button"
                     onClick={() => handleRemoveTag(tag)}
-                    className="hover:text-rose-900"
+                    className="hover:text-hotpink-600"
                   >
                     ×
                   </button>
@@ -476,12 +621,12 @@ export const AdminStudio: React.FC = () => {
                     handleAddTag();
                   }
                 }}
-                className="flex-1 p-2 text-xs rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400"
+                className="flex-1 p-2 text-xs rounded-xl bg-lavender-50/40 border border-lavender-200 focus:outline-none focus:border-turquoise-400"
               />
               <button
                 type="button"
                 onClick={handleAddTag}
-                className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium"
+                className="px-4 py-2 rounded-xl bg-lavender-100 hover:bg-turquoise-50 hover:text-turquoise-800 text-deeppurple-800 text-xs font-medium transition-colors"
               >
                 Add Tag
               </button>
@@ -490,7 +635,7 @@ export const AdminStudio: React.FC = () => {
 
           {/* Personal Note / Love Letter */}
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-deeppurple-900 mb-1">
               Personal Love Note / Story *
             </label>
             <textarea
@@ -499,24 +644,23 @@ export const AdminStudio: React.FC = () => {
               placeholder="Write the heartfelt story of this milestone..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-3 text-sm rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300 font-sans leading-relaxed text-stone-800"
+              className="w-full p-3 text-sm rounded-xl bg-lavender-50/40 border border-lavender-200 focus:outline-none focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300 font-sans leading-relaxed text-deeppurple-950"
             />
           </div>
 
           {/* Multi-Photo Album Inputs & Previews */}
           <div className="pt-2">
-            <label className="block text-xs font-semibold text-stone-700 mb-2">
+            <label className="block text-xs font-semibold text-deeppurple-900 mb-2">
               Milestone Photos (Upload or Paste URLs)
             </label>
 
-            {/* Inputs: File upload and URL */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-              <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-rose-200 hover:border-rose-400 rounded-2xl bg-rose-50/30 cursor-pointer transition-colors group">
-                <ImageIcon className="w-6 h-6 text-rose-400 mb-1 group-hover:scale-110 transition-transform" />
-                <span className="text-xs font-semibold text-rose-700">
+              <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-lavender-300 hover:border-turquoise-400 rounded-2xl bg-lavender-50/30 cursor-pointer transition-colors group">
+                <ImageIcon className="w-6 h-6 text-turquoise-500 mb-1 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-semibold text-deeppurple-900">
                   Upload Photos from Device
                 </span>
-                <span className="text-[10px] text-stone-400">Multiple files supported</span>
+                <span className="text-[10px] text-lavender-500">Multiple files supported</span>
                 <input
                   type="file"
                   multiple
@@ -533,18 +677,18 @@ export const AdminStudio: React.FC = () => {
                     placeholder="Or paste photo image URL..."
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
-                    className="flex-1 p-2 text-xs rounded-xl bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400"
+                    className="flex-1 p-2 text-xs rounded-xl bg-lavender-50/40 border border-lavender-200 focus:outline-none focus:border-turquoise-400"
                   />
                   <button
                     type="button"
                     onClick={handleAddPhotoUrl}
-                    className="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium"
+                    className="px-3 py-2 rounded-xl bg-lavender-100 hover:bg-turquoise-50 hover:text-turquoise-800 text-deeppurple-800 text-xs font-medium transition-colors"
                   >
                     Add
                   </button>
                 </div>
-                <p className="text-[10px] text-stone-400">
-                  Pro-tip: Unsplash or your cloud photo links work instantly!
+                <p className="text-[10px] text-lavender-400">
+                  Unsplash, cloud links, or local pictures all persist in IndexedDB.
                 </p>
               </div>
             </div>
@@ -555,19 +699,19 @@ export const AdminStudio: React.FC = () => {
                 {photos.map((url, idx) => (
                   <div
                     key={idx}
-                    className="relative flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border border-stone-200 group shadow-xs"
+                    className="relative flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border border-lavender-200 group shadow-xs"
                   >
                     <img src={url} alt="Preview" className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => handleRemovePhoto(idx)}
-                      className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white hover:bg-rose-600 transition-colors"
+                      className="absolute top-1 right-1 p-1 rounded-full bg-deeppurple-950/70 text-white hover:bg-hotpink-600 transition-colors"
                       title="Remove photo"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
                     {idx === 0 && (
-                      <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded font-mono">
+                      <span className="absolute bottom-1 left-1 bg-deeppurple-950/70 text-turquoise-300 text-[9px] px-1.5 py-0.5 rounded font-mono">
                         Cover
                       </span>
                     )}
@@ -583,7 +727,7 @@ export const AdminStudio: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCancelEdit}
-                className="px-5 py-2.5 rounded-full border border-stone-300 text-stone-600 hover:bg-stone-50 text-xs font-semibold transition-all"
+                className="px-5 py-2.5 rounded-full border border-lavender-200 text-deeppurple-700 hover:bg-lavender-50 text-xs font-semibold transition-all"
               >
                 Cancel
               </button>
@@ -592,17 +736,17 @@ export const AdminStudio: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-7 py-3 rounded-full bg-gradient-to-r from-rose-500 to-rose-400 text-white font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center space-x-2"
+              className="px-7 py-3 rounded-full bg-gradient-to-r from-turquoise-500 via-sky-500 to-hotpink-500 text-white font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center space-x-2 hover:brightness-105"
             >
               <Heart className="w-4 h-4 fill-white" />
-              <span>{editingId ? 'Update Memory' : 'Save Milestone Memory'}</span>
+              <span>{editingId ? 'Update in Database' : 'Save Milestone to Database'}</span>
             </button>
           </div>
 
           {formSuccess && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center space-x-2 animate-fade-in">
-              <Check className="w-4 h-4 text-emerald-600" />
-              <span>Milestone successfully saved to Memory Lane!</span>
+            <div className="p-3 bg-turquoise-50 border border-turquoise-200 text-turquoise-900 text-xs rounded-xl flex items-center space-x-2 animate-fade-in">
+              <Check className="w-4 h-4 text-turquoise-600" />
+              <span>Milestone successfully saved to persistent database!</span>
             </div>
           )}
         </form>
@@ -610,17 +754,17 @@ export const AdminStudio: React.FC = () => {
 
       {/* Existing Curated Memories Management List */}
       <div>
-        <h3 className="font-serif text-2xl font-bold text-stone-900 mb-4">
+        <h3 className="font-serif text-2xl font-bold text-deeppurple-950 mb-4">
           All Curated Milestones ({memories.length})
         </h3>
         <div className="space-y-4">
           {memories.map((mem) => (
             <div
               key={mem.id}
-              className="bg-white rounded-2xl p-4 border border-stone-200 flex items-center justify-between gap-4 shadow-xs hover:shadow-sm transition-all"
+              className="bg-white rounded-2xl p-4 border border-lavender-200 flex items-center justify-between gap-4 shadow-xs hover:shadow-sm transition-all"
             >
               <div className="flex items-center space-x-4 min-w-0">
-                <div className="w-14 h-14 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0">
+                <div className="w-14 h-14 rounded-xl overflow-hidden bg-deeppurple-950/5 flex-shrink-0">
                   <img
                     src={mem.photos[0] || 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=200&auto=format&fit=crop'}
                     alt={mem.title}
@@ -628,10 +772,10 @@ export const AdminStudio: React.FC = () => {
                   />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-serif font-semibold text-stone-900 text-base truncate">
+                  <h4 className="font-serif font-semibold text-deeppurple-950 text-base truncate">
                     {mem.title}
                   </h4>
-                  <p className="text-xs text-stone-500 flex items-center gap-2">
+                  <p className="text-xs text-lavender-500 flex items-center gap-2">
                     <span>{mem.date}</span>
                     <span>•</span>
                     <span>{mem.photos.length} photos</span>
@@ -643,18 +787,18 @@ export const AdminStudio: React.FC = () => {
                 <button
                   onClick={() => handleStartEdit(mem)}
                   title="Edit Memory"
-                  className="p-2 rounded-lg bg-stone-50 hover:bg-rose-50 hover:text-rose-600 text-stone-600 transition-colors"
+                  className="p-2 rounded-lg bg-lavender-50 hover:bg-turquoise-50 hover:text-turquoise-700 text-deeppurple-700 transition-colors"
                 >
                   <Edit3 className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => {
-                    if (confirm(`Delete "${mem.title}"?`)) {
+                    if (confirm(`Delete "${mem.title}" from database?`)) {
                       deleteMemory(mem.id);
                     }
                   }}
                   title="Delete Memory"
-                  className="p-2 rounded-lg bg-stone-50 hover:bg-rose-50 hover:text-rose-600 text-stone-400 transition-colors"
+                  className="p-2 rounded-lg bg-lavender-50 hover:bg-blush-50 hover:text-hotpink-600 text-lavender-400 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

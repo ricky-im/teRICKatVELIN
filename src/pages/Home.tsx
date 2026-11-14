@@ -49,89 +49,90 @@ export const Home: React.FC = () => {
 
   return (
     <div className="min-h-screen pb-28">
-      {/* 1. HERO SECTION */}
-      <section className="relative min-h-[92vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden pt-4 sm:pt-8">
-        {/* Soft radial glow backgrounds */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-rose-200/35 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-10 w-[350px] h-[350px] bg-amber-100/40 rounded-full blur-3xl pointer-events-none" />
+      {/* 1. HERO SECTION: FULL-SCREEN DELICATE FLOWER BACKGROUND */}
+      <section className="relative min-h-[95vh] sm:min-h-screen w-full flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+        {/* Full-Screen Flower Image */}
+        <div className="absolute inset-0 w-full h-full z-0 select-none overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=85&w=2560&auto=format&fit=crop"
+            alt="Delicate Romantic Blooms Background"
+            className="w-full h-full object-cover object-center scale-105 transform animate-pulse-subtle"
+            loading="eager"
+          />
 
+          {/* Dreamy Palette Vignette & Atmospheric Gradients: Deep Purple, Hot Pink, Turquoise, Lavender */}
+          <div className="absolute inset-0 bg-gradient-to-b from-deeppurple-950/85 via-deeppurple-900/65 to-deeppurple-950/90" />
+          <div
+            className="absolute inset-0 opacity-40 mix-blend-screen pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 20% 30%, rgba(45, 212, 191, 0.4) 0%, transparent 60%), radial-gradient(circle at 80% 70%, rgba(244, 63, 94, 0.45) 0%, transparent 60%)',
+            }}
+          />
+        </div>
+
+        {/* Centered Hero Content */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 max-w-3xl mx-auto flex flex-col items-center"
+          transition={{ duration: 0.9, ease: 'easeOut' }}
+          className="relative z-10 max-w-3xl mx-auto flex flex-col items-center text-white pt-10 sm:pt-0"
         >
-          {/* Subtle romance pill */}
-          <div className="inline-flex items-center space-x-2 bg-white/80 backdrop-blur-md border border-rose-200/80 px-4 py-1.5 rounded-full shadow-sm mb-6">
-            <Sparkles className="w-4 h-4 text-rose-500 animate-spin-slow" />
-            <span className="text-xs sm:text-sm font-serif italic text-rose-800">
-              A digital sanctuary for our love story
+          {/* Subtle romance pill with Turquoise & Lavender sparkles */}
+          <div className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md border border-white/25 px-4 py-1.5 rounded-full shadow-lg mb-6 text-turquoise-300">
+            <Sparkles className="w-4 h-4 text-turquoise-400 animate-spin-slow" />
+            <span className="text-xs sm:text-sm font-serif italic text-white tracking-wide">
+              For You • Our Story in Light & Petals
             </span>
+            <Heart className="w-3.5 h-3.5 text-hotpink-400 fill-hotpink-400 animate-pulse" />
           </div>
 
-          {/* Delicate Hero Flower Image Container */}
-          <div className="relative mb-6 sm:mb-8 group">
-            <div className="absolute -inset-1.5 bg-gradient-to-tr from-rose-300 via-pink-200 to-amber-200 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-700 animate-pulse-subtle" />
-            <div className="relative w-44 h-44 sm:w-56 sm:h-56 rounded-full overflow-hidden border-4 border-white shadow-2xl">
-              <img
-                src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=800&auto=format&fit=crop"
-                alt="Romantic Blush Peonies Bouquet"
-                className="w-full h-full object-cover transform hover:scale-110 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-rose-900/30 via-transparent to-transparent pointer-events-none" />
-            </div>
-
-            {/* Floating love badge */}
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
-              className="absolute -bottom-2 -right-2 bg-white px-3 py-1.5 rounded-full shadow-lg border border-rose-100 flex items-center space-x-1.5"
-            >
-              <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
-              <span className="font-handwriting text-base font-bold text-stone-800">For You</span>
-            </motion.div>
-          </div>
-
-          {/* Romantic Greeting Title */}
-          <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-bold text-stone-900 tracking-tight leading-[1.1] mb-4">
+          {/* Grand Romantic Greeting Title */}
+          <h1 className="font-serif text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight leading-[1.08] mb-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
             Our Love Story
           </h1>
 
-          <p className="font-cormorant italic text-xl sm:text-2xl text-stone-600 max-w-xl mx-auto leading-relaxed mb-6 font-normal">
-            Every smile, every quiet evening, and every unforgettable adventure we've shared.
+          <p className="font-cormorant italic text-xl sm:text-3xl text-lavender-100 max-w-xl mx-auto leading-relaxed mb-8 drop-shadow font-normal">
+            Every smile, every quiet evening, and every moment I fall in love with you all over again.
           </p>
 
-          {/* Days Together Counter Card */}
-          <div className="bg-white/70 backdrop-blur-md rounded-2xl border border-rose-200/60 p-4 sm:p-5 shadow-sm max-w-md w-full mb-8">
+          {/* Glassmorphic White Counter Card (Turquoise, Hot Pink, Lavender accents) */}
+          <div className="bg-white/20 backdrop-blur-xl rounded-3xl border border-white/30 p-5 sm:p-6 shadow-2xl max-w-md w-full mb-8 text-white">
             <div className="flex items-center justify-around text-center">
               <div>
-                <span className="font-serif text-2xl sm:text-3xl font-bold text-rose-600">
+                <span className="font-serif text-3xl sm:text-4xl font-bold text-turquoise-300 drop-shadow-sm">
                   {daysTogether}
                 </span>
-                <p className="text-xs text-stone-500 uppercase tracking-wider mt-0.5">Days in Love</p>
+                <p className="text-xs text-lavender-200 uppercase tracking-widest mt-1 font-medium">
+                  Days in Love
+                </p>
               </div>
-              <div className="h-8 w-[1px] bg-rose-200" />
+              <div className="h-10 w-[1px] bg-white/25" />
               <div>
-                <span className="font-serif text-2xl sm:text-3xl font-bold text-stone-800">
+                <span className="font-serif text-3xl sm:text-4xl font-bold text-white drop-shadow-sm">
                   {memories.length}
                 </span>
-                <p className="text-xs text-stone-500 uppercase tracking-wider mt-0.5">Milestones</p>
+                <p className="text-xs text-lavender-200 uppercase tracking-widest mt-1 font-medium">
+                  Milestones
+                </p>
               </div>
-              <div className="h-8 w-[1px] bg-rose-200" />
+              <div className="h-10 w-[1px] bg-white/25" />
               <div>
-                <span className="font-serif text-2xl sm:text-3xl font-bold text-amber-600">
+                <span className="font-serif text-3xl sm:text-4xl font-bold text-hotpink-300 drop-shadow-sm">
                   ∞
                 </span>
-                <p className="text-xs text-stone-500 uppercase tracking-wider mt-0.5">Memories Left</p>
+                <p className="text-xs text-lavender-200 uppercase tracking-widest mt-1 font-medium">
+                  Forever
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-10">
+          {/* Call-to-Action Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-12">
             <button
               onClick={scrollToMemories}
-              className="px-6 py-3 rounded-full bg-gradient-to-r from-rose-500 to-rose-400 text-white font-medium shadow-md shadow-rose-400/30 hover:shadow-lg hover:shadow-rose-500/40 hover:-translate-y-0.5 transition-all flex items-center space-x-2 text-sm sm:text-base"
+              className="px-7 py-3.5 rounded-full bg-gradient-to-r from-turquoise-400 via-sky-500 to-hotpink-500 text-white font-semibold shadow-lg shadow-turquoise-500/25 hover:shadow-xl hover:shadow-hotpink-500/35 hover:-translate-y-0.5 transition-all flex items-center space-x-2 text-sm sm:text-base"
             >
               <span>Explore Memory Lane</span>
               <ArrowDown className="w-4 h-4" />
@@ -139,39 +140,41 @@ export const Home: React.FC = () => {
 
             <button
               onClick={() => setActiveTab('camera')}
-              className="px-6 py-3 rounded-full bg-white/90 hover:bg-white text-stone-700 hover:text-stone-900 border border-rosegold-200 font-medium shadow-sm hover:shadow transition-all flex items-center space-x-2 text-sm sm:text-base"
+              className="px-7 py-3.5 rounded-full bg-white/95 hover:bg-white text-deeppurple-900 border border-white font-semibold shadow-md hover:shadow-lg transition-all flex items-center space-x-2 text-sm sm:text-base hover:-translate-y-0.5"
             >
-              <Camera className="w-4 h-4 text-rose-500" />
+              <Camera className="w-4 h-4 text-hotpink-500" />
               <span>Snap Today's Moment</span>
             </button>
           </div>
 
-          {/* Smooth Scroll Down Indicator Arrow */}
+          {/* Smooth Scroll Down Indicator */}
           <button
             onClick={scrollToMemories}
-            className="group flex flex-col items-center text-xs uppercase tracking-widest text-stone-400 hover:text-stone-700 transition-colors focus:outline-none"
+            className="group flex flex-col items-center text-xs uppercase tracking-widest text-lavender-200 hover:text-white transition-colors focus:outline-none"
           >
-            <span className="font-serif italic text-xs mb-1">Scroll to Memories</span>
+            <span className="font-serif italic text-xs mb-1.5 opacity-80">
+              Scroll to our memories
+            </span>
             <motion.div
               animate={{ y: [0, 8, 0] }}
               transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-              className="p-2 rounded-full bg-white/80 border border-stone-200 shadow-xs"
+              className="p-2 rounded-full bg-white/20 border border-white/30 backdrop-blur-md shadow-xs"
             >
-              <ArrowDown className="w-4 h-4 text-stone-500 group-hover:text-rose-500 transition-colors" />
+              <ArrowDown className="w-4 h-4 text-white group-hover:text-turquoise-300 transition-colors" />
             </motion.div>
           </button>
         </motion.div>
       </section>
 
       {/* 2. MEMORY FRAME / LANE (ON SCROLL) */}
-      <section id="memory-lane-section" className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+      <section id="memory-lane-section" className="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center space-x-1.5 text-rose-600 text-xs font-semibold uppercase tracking-wider mb-2">
-            <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
+          <div className="inline-flex items-center space-x-1.5 text-hotpink-500 text-xs font-semibold uppercase tracking-wider mb-2 bg-hotpink-50 px-3 py-1 rounded-full border border-hotpink-100">
+            <Heart className="w-3.5 h-3.5 fill-hotpink-500 text-hotpink-500" />
             <span>Cherished Milestones</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-stone-900 tracking-tight mb-3">
+          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-deeppurple-950 tracking-tight mb-3">
             Our Memory Lane
           </h2>
           <p className="text-stone-600 font-cormorant italic text-lg sm:text-xl">
@@ -180,7 +183,7 @@ export const Home: React.FC = () => {
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="bg-white/80 backdrop-blur-md rounded-2xl p-3 sm:p-4 border border-rosegold-100 shadow-sm mb-10 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="bg-white rounded-3xl p-3 sm:p-4 border border-lavender-200/90 shadow-sm mb-10 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Tag Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
             {allTags.map(tag => (
@@ -189,8 +192,8 @@ export const Home: React.FC = () => {
                 onClick={() => setSelectedTag(tag)}
                 className={`text-xs px-3.5 py-1.5 rounded-full font-medium transition-all whitespace-nowrap ${
                   selectedTag === tag
-                    ? 'bg-rose-500 text-white shadow-sm'
-                    : 'bg-cream-100 text-stone-600 hover:bg-rose-50 hover:text-rose-700'
+                    ? 'bg-gradient-to-r from-turquoise-500 to-sky-500 text-white shadow-sm'
+                    : 'bg-lavender-50 text-deeppurple-700 hover:bg-turquoise-50 hover:text-turquoise-800'
                 }`}
               >
                 {tag}
@@ -200,13 +203,13 @@ export const Home: React.FC = () => {
 
           {/* Search Input */}
           <div className="relative w-full md:w-64">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-lavender-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search memories..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 text-xs sm:text-sm rounded-full bg-cream-50 border border-rosegold-200 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-300 transition-all text-stone-700 placeholder:text-stone-400"
+              className="w-full pl-9 pr-4 py-1.5 text-xs sm:text-sm rounded-full bg-lavender-50/50 border border-lavender-200 focus:outline-none focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300 transition-all text-deeppurple-900 placeholder:text-lavender-400"
             />
           </div>
         </div>
@@ -219,11 +222,11 @@ export const Home: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-16 px-4 bg-white/70 rounded-3xl border border-stone-200 max-w-md mx-auto">
-            <div className="w-14 h-14 rounded-full bg-rose-50 text-rose-400 flex items-center justify-center mx-auto mb-3">
+          <div className="text-center py-16 px-4 bg-white rounded-3xl border border-lavender-200 max-w-md mx-auto shadow-xs">
+            <div className="w-14 h-14 rounded-full bg-lavender-50 text-lavender-500 flex items-center justify-center mx-auto mb-3">
               <Calendar className="w-6 h-6" />
             </div>
-            <h3 className="font-serif text-lg font-semibold text-stone-800 mb-1">
+            <h3 className="font-serif text-lg font-semibold text-deeppurple-900 mb-1">
               No memories found
             </h3>
             <p className="text-xs text-stone-500 mb-4">
@@ -234,7 +237,7 @@ export const Home: React.FC = () => {
                 setSelectedTag('All');
                 setSearchQuery('');
               }}
-              className="text-xs text-rose-600 underline font-medium"
+              className="text-xs text-turquoise-600 underline font-medium"
             >
               Reset filters
             </button>
@@ -242,12 +245,12 @@ export const Home: React.FC = () => {
         )}
 
         {/* Sweet Love Letter Footer Quote */}
-        <div className="mt-20 text-center max-w-xl mx-auto py-8 px-6 border-t border-b border-rosegold-200/60 bg-cream-50/50 rounded-2xl">
-          <Heart className="w-5 h-5 text-rose-400 fill-rose-300 mx-auto mb-3" />
-          <blockquote className="font-serif italic text-lg sm:text-xl text-stone-800 leading-relaxed mb-2">
+        <div className="mt-20 text-center max-w-xl mx-auto py-8 px-6 border border-lavender-200 bg-white/80 rounded-3xl shadow-xs">
+          <Heart className="w-5 h-5 text-hotpink-500 fill-hotpink-400 mx-auto mb-3" />
+          <blockquote className="font-serif italic text-lg sm:text-xl text-deeppurple-950 leading-relaxed mb-2">
             "In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine."
           </blockquote>
-          <cite className="font-cormorant text-stone-500 text-sm tracking-wide">
+          <cite className="font-cormorant text-lavender-600 text-sm tracking-wide font-medium">
             — Maya Angelou
           </cite>
         </div>
