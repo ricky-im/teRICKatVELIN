@@ -68,7 +68,7 @@ export const INITIAL_MEMORIES: Memory[] = [
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 30,
   },
 
-  // --- ORDINARY MOMENTS (SWEET LITTLE EVERYDAY THINGS) ---
+  // --- ORDINARY MOMENTS (SWEET LITTLE EVERYDAY THINGS WITH MULTIPLE PHOTOS & VIDEOS) ---
   {
     id: 'memory-ordinary-1',
     title: 'Late Night 2AM Convenience Store Run',
@@ -80,6 +80,9 @@ export const INITIAL_MEMORIES: Memory[] = [
     description: `Sitting on the curb in mismatched pajamas, sharing a tub of strawberry mochi ice cream while arguing about silly cartoon theories. Proof that heaven is just ordinary moments spent with you.`,
     photos: [
       'https://images.unsplash.com/photo-1505394033641-40c6ad1178d7?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1563805042-7684c019e1cb?q=80&w=800&auto=format&fit=crop',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      'https://images.unsplash.com/photo-1519501025264-65ba15a82390?q=80&w=800&auto=format&fit=crop',
     ],
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 185,
   },
@@ -94,6 +97,9 @@ export const INITIAL_MEMORIES: Memory[] = [
     description: `The smoke detector went off and the pancakes turned into charcoal discs. Instead of ordering takeout, you put on vinyl jazz, took both my hands, and we slow-danced in socks between the flour bags.`,
     photos: [
       'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?q=80&w=800&auto=format&fit=crop',
+      'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      'https://images.unsplash.com/photo-1539185441755-769473a23570?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1506084868230-bb9d95c24759?q=80&w=800&auto=format&fit=crop',
     ],
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 130,
   },
@@ -108,6 +114,9 @@ export const INITIAL_MEMORIES: Memory[] = [
     description: `You were exhausted from work and rested your head right on my shoulder. I didn't move an inch for 10 stops, ignoring my numb arm just so you could sleep a few minutes longer.`,
     photos: [
       'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=800&auto=format&fit=crop',
+      'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      'https://images.unsplash.com/photo-1509114397022-ed747cca3f65?q=80&w=800&auto=format&fit=crop',
     ],
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 65,
   },
@@ -122,6 +131,9 @@ export const INITIAL_MEMORIES: Memory[] = [
     description: `We used every single pillow and couch cushion in the apartment to build a massive fortress. We crawled inside with iced matcha lattes and marathoned Howl's Moving Castle while the autumn rain hit the windows.`,
     photos: [
       'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=800&auto=format&fit=crop',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+      'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?q=80&w=800&auto=format&fit=crop',
     ],
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 22,
   },
@@ -136,6 +148,9 @@ export const INITIAL_MEMORIES: Memory[] = [
     description: `You walked into the kitchen with sleeves hanging way past your fingertips, pretending you had no idea how my favorite gray hoodie ended up on you. You looked so impossibly cute that I officially surrendered ownership.`,
     photos: [
       'https://images.unsplash.com/photo-1489710437720-ebb67ec84dd2?q=80&w=800&auto=format&fit=crop',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop',
     ],
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 10,
   },
@@ -150,6 +165,9 @@ export const INITIAL_MEMORIES: Memory[] = [
     description: `You hopped into the front basket of the shopping cart and begged me to push you at top speed down the empty cereal aisle. We spent 15 minutes fiercely debating whether cinnamon toast crunch is superior to fruit loops.`,
     photos: [
       'https://images.unsplash.com/photo-1578916171728-46686eac8d58?q=80&w=800&auto=format&fit=crop',
+      'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?q=80&w=800&auto=format&fit=crop',
     ],
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 5,
   },
