@@ -20,6 +20,7 @@ export const AdminStudio: React.FC = () => {
     refreshDbStats,
     exportBackup,
     importBackup,
+    resetToDefaults,
   } = useKeepsake();
 
   // PIN Unlock State
@@ -496,6 +497,22 @@ export const AdminStudio: React.FC = () => {
               <p className="text-[11px] text-lavender-500">
                 Currently tracking since {relationshipStartDate}
               </p>
+
+              <div className="pt-3 border-t border-lavender-100">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (confirm('Reload all default Bibble moments (both Big and Ordinary)?')) {
+                      await resetToDefaults();
+                      setDbActionMsg({ type: 'success', text: 'Reset to default Bibble memories!' });
+                      setTimeout(() => setDbActionMsg(null), 3000);
+                    }
+                  }}
+                  className="w-full py-2 rounded-xl bg-lavender-100 hover:bg-lavender-200 text-deeppurple-900 text-xs font-semibold transition-colors"
+                >
+                  🌸 Reload Bibble Default Memories
+                </button>
+              </div>
             </div>
           </div>
         </div>

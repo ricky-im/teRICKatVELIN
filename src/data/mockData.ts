@@ -1,6 +1,7 @@
 import { Memory, CapturedSnap } from '../types';
 
 export const INITIAL_MEMORIES: Memory[] = [
+  // --- BIG MOMENTS (MAJOR MILESTONES) ---
   {
     id: 'memory-1',
     title: 'Where It All Began: The Rainy Day Cafe',
@@ -15,21 +16,7 @@ export const INITIAL_MEMORIES: Memory[] = [
       'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?q=80&w=1200&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1200&auto=format&fit=crop',
     ],
-    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 180,
-  },
-  {
-    id: 'memory-ordinary-1',
-    title: 'Late Night 2AM Convenience Store Run',
-    date: 'June 3, 2024',
-    location: '7-Eleven Corner & Street Curb',
-    tags: ['Ordinary Magic', 'Sweet Tooth', 'Hoodies'],
-    moodEmoji: '🍦',
-    importance: 'ordinary',
-    description: `Sitting on the curb in mismatched pajamas, sharing a tub of strawberry mochi ice cream while arguing about silly cartoon theories. Proof that heaven is just ordinary moments spent with you.`,
-    photos: [
-      'https://images.unsplash.com/photo-1505394033641-40c6ad1178d7?q=80&w=800&auto=format&fit=crop',
-    ],
-    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 140,
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 220,
   },
   {
     id: 'memory-2',
@@ -39,27 +26,13 @@ export const INITIAL_MEMORIES: Memory[] = [
     tags: ['Sunset', 'Ocean Breeze', 'Strawberry Tarts'],
     moodEmoji: '🌅',
     importance: 'big',
-    description: `We spread out the linen blanket just as the sky melted into lavender and peach. You brought fresh strawberries, and I surprised you with the homemade pastries you thought I forgot about. Watching the waves crash while you leaned your head gently on my shoulder remains one of the most peaceful moments of my entire life.`,
+    description: `We spread out the linen blanket just as the sky melted into lavender, turquoise and peach. You brought fresh strawberries, and I surprised you with the homemade pastries you thought I forgot about. Watching the waves crash while you leaned your head gently on my shoulder remains one of the most peaceful moments of my entire life.`,
     photos: [
       'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=1200&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?q=80&w=1200&auto=format&fit=crop',
     ],
-    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 110,
-  },
-  {
-    id: 'memory-ordinary-2',
-    title: 'Burnt Pancakes & Mid-Kitchen Slow Dance',
-    date: 'August 19, 2024',
-    location: 'Our Tiny Sunny Kitchen',
-    tags: ['Sunday Morning', 'Burnt Food', 'Laughs'],
-    moodEmoji: '🥞',
-    importance: 'ordinary',
-    description: `The smoke detector went off and the pancakes turned into charcoal discs. Instead of ordering takeout, you put on vinyl jazz, took both my hands, and we slow-danced in socks between the flour bags.`,
-    photos: [
-      'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?q=80&w=800&auto=format&fit=crop',
-    ],
-    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 85,
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 160,
   },
   {
     id: 'memory-3',
@@ -75,7 +48,53 @@ export const INITIAL_MEMORIES: Memory[] = [
       'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1200&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=1200&auto=format&fit=crop',
     ],
-    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 55,
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 90,
+  },
+  {
+    id: 'memory-4',
+    title: 'The Bibble Tulip Surprise & Riverbank Stroll',
+    date: 'October 30, 2024',
+    location: 'Old Town Botanicals & Riverbank Walk',
+    tags: ['Bibble Tulips', 'Sweet Smiles', 'Spontaneous'],
+    moodEmoji: '🌸',
+    importance: 'big',
+    description: `We set out just to grab groceries, but got hopelessly lost among rows of double bubble 'Bibble' tulips with their enchanting petals of turquoise-cyan, violet-purple, hot pink, and white edges. Seeing your eyes light up like fireworks when I handed you the wrapped bouquet was worth more than all the treasures in the world.`,
+    photos: [
+      'https://images.unsplash.com/photo-1520763185298-1b434c919102?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1563245372-f21724e3856d?q=80&w=1200&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 30,
+  },
+
+  // --- ORDINARY MOMENTS (SWEET LITTLE EVERYDAY THINGS) ---
+  {
+    id: 'memory-ordinary-1',
+    title: 'Late Night 2AM Convenience Store Run',
+    date: 'June 3, 2024',
+    location: '7-Eleven Corner & Street Curb',
+    tags: ['Ordinary Magic', 'Sweet Tooth', 'Hoodies'],
+    moodEmoji: '🍦',
+    importance: 'ordinary',
+    description: `Sitting on the curb in mismatched pajamas, sharing a tub of strawberry mochi ice cream while arguing about silly cartoon theories. Proof that heaven is just ordinary moments spent with you.`,
+    photos: [
+      'https://images.unsplash.com/photo-1505394033641-40c6ad1178d7?q=80&w=800&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 185,
+  },
+  {
+    id: 'memory-ordinary-2',
+    title: 'Burnt Pancakes & Mid-Kitchen Slow Dance',
+    date: 'August 19, 2024',
+    location: 'Our Tiny Sunny Kitchen',
+    tags: ['Sunday Morning', 'Burnt Food', 'Laughs'],
+    moodEmoji: '🥞',
+    importance: 'ordinary',
+    description: `The smoke detector went off and the pancakes turned into charcoal discs. Instead of ordering takeout, you put on vinyl jazz, took both my hands, and we slow-danced in socks between the flour bags.`,
+    photos: [
+      'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?q=80&w=800&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 130,
   },
   {
     id: 'memory-ordinary-3',
@@ -89,23 +108,49 @@ export const INITIAL_MEMORIES: Memory[] = [
     photos: [
       'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?q=80&w=800&auto=format&fit=crop',
     ],
-    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 32,
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 65,
   },
   {
-    id: 'memory-4',
-    title: 'Weekend Flower Market & The Bibble Tulip Surprise',
-    date: 'October 30, 2024',
-    location: 'Old Town Botanicals & Riverbank Walk',
-    tags: ['Bibble Tulips', 'Sweet Smiles', 'Spontaneous'],
-    moodEmoji: '🌸',
-    importance: 'big',
-    description: `We set out just to grab groceries, but got hopelessly lost among rows of double bubble 'Bibble' tulips in turquoise, purple, and hot pink. Seeing your eyes light up when I handed you the wrapped bouquet was worth more than all the treasures in the world.`,
+    id: 'memory-ordinary-4',
+    title: 'Rainy Sunday Living Room Blanket Fort',
+    date: 'November 2, 2024',
+    location: 'Living Room Floor',
+    tags: ['Blanket Fort', 'Studio Ghibli', 'Iced Matcha'],
+    moodEmoji: '🍵',
+    importance: 'ordinary',
+    description: `We used every single pillow and couch cushion in the apartment to build a massive fortress. We crawled inside with iced matcha lattes and marathoned Howl's Moving Castle while the autumn rain hit the windows.`,
     photos: [
-      'https://images.unsplash.com/photo-1520763185298-1b434c919102?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1563245372-f21724e3856d?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=800&auto=format&fit=crop',
     ],
-    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 15,
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 22,
+  },
+  {
+    id: 'memory-ordinary-5',
+    title: 'Stealing My Oversized Gray Hoodie',
+    date: 'November 9, 2024',
+    location: 'Sunday Morning Coffee Counter',
+    tags: ['Cozy Sweaters', 'Morning Smiles', 'Cuddles'],
+    moodEmoji: '🧸',
+    importance: 'ordinary',
+    description: `You walked into the kitchen with sleeves hanging way past your fingertips, pretending you had no idea how my favorite gray hoodie ended up on you. You looked so impossibly cute that I officially surrendered ownership.`,
+    photos: [
+      'https://images.unsplash.com/photo-1489710437720-ebb67ec84dd2?q=80&w=800&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 10,
+  },
+  {
+    id: 'memory-ordinary-6',
+    title: 'Grocery Cart Ride & Cereal Debates',
+    date: 'November 12, 2024',
+    location: 'Supermarket Aisle 4',
+    tags: ['Goofy Love', 'Snack Run', 'Laughs'],
+    moodEmoji: '🛒',
+    importance: 'ordinary',
+    description: `You hopped into the front basket of the shopping cart and begged me to push you at top speed down the empty cereal aisle. We spent 15 minutes fiercely debating whether cinnamon toast crunch is superior to fruit loops.`,
+    photos: [
+      'https://images.unsplash.com/photo-1578916171728-46686eac8d58?q=80&w=800&auto=format&fit=crop',
+    ],
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 5,
   },
 ];
 
@@ -113,7 +158,7 @@ export const INITIAL_SNAPS: CapturedSnap[] = [
   {
     id: 'snap-1',
     imageData: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?q=80&w=800&auto=format&fit=crop',
-    caption: 'Bibble flowers on your nightstand! Your sleepy smile is still my absolute favorite view in the universe 🌸✨',
+    caption: 'Bibble flowers on your nightstand! Turquoise, purple, pink & white ruffled petals. Sleepy smile = favorite view 🌸✨',
     timestamp: 'Nov 8, 2026, 9:15 AM',
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 7,
     moodEmoji: '💖',

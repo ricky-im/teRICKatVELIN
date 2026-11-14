@@ -95,6 +95,14 @@ class KeepsakeDB {
       for (const mem of seededMemories) {
         await this.saveMemory(mem);
       }
+    } else {
+      // Seamlessly sync any new initial memories (like newly added ordinary moments)
+      for (const mem of INITIAL_MEMORIES) {
+        const found = existingMemories.some(m => m.id === mem.id);
+        if (!found) {
+          await this.saveMemory(mem);
+        }
+      }
     }
 
     // Check snaps count
@@ -206,6 +214,30 @@ class KeepsakeDB {
 
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
+    });
+  }
+
+  public async resetToDefaults(): Promise<void> {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['memories', 'snaps'], 'readwrite');
+      const memStore = tx.objectStore('memories');
+      const snapStore = tx.objectStore('snaps');
+
+      memStore.clear();
+      snapStore.clear();
+
+      tx.oncomplete = async () => {
+        for (const mem of INITIAL_MEMORIES) {
+          await this.saveMemory(mem);
+        }
+        for (const snap of INITIAL_SNAPS) {
+          await this.saveSnap(snap);
+        }
+        resolve();
+      };
+
+      tx.onerror = () => reject(tx.error);
     });
   }
 

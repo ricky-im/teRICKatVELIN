@@ -47,6 +47,7 @@ interface KeepsakeContextType {
   refreshDbStats: () => Promise<void>;
   exportBackup: () => Promise<string>;
   importBackup: (jsonString: string) => Promise<{ success: boolean; message: string }>;
+  resetToDefaults: () => Promise<void>;
 }
 
 const DEFAULT_PIN = '0000';
@@ -245,6 +246,17 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return res;
   };
 
+  const resetToDefaults = async (): Promise<void> => {
+    await dbService.resetToDefaults();
+    const [reloadedMemories, reloadedSnaps] = await Promise.all([
+      dbService.getAllMemories(),
+      dbService.getAllSnaps(),
+    ]);
+    setMemories(reloadedMemories);
+    setSnaps(reloadedSnaps);
+    await refreshDbStats();
+  };
+
   return (
     <KeepsakeContext.Provider
       value={{
@@ -273,6 +285,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         refreshDbStats,
         exportBackup,
         importBackup,
+        resetToDefaults,
       }}
     >
       {children}

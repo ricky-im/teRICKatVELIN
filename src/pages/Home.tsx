@@ -4,22 +4,25 @@ import { ArrowDown, Heart, Sparkles, Camera, Search, Calendar, Star, Coffee } fr
 import { useKeepsake } from '../context/KeepsakeContext';
 import { MemoryCard } from '../components/MemoryCard';
 
-// Curated high-res Bibble flower wallpapers (viral dyed double tulips & fairytopia blooms)
+// Curated high-res Bibble flower wallpapers (viral dyed double bubble tulips: Turquoise/Blue, Purple, Pink, White)
 const BIBBLE_FLOWER_WALLPAPERS = [
   {
     id: 'bibble-tulip',
     name: 'Bibble Double Tulip',
     url: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?q=85&w=2560&auto=format&fit=crop',
+    description: 'Vibrant turquoise, purple, hot pink & white ruffled petals',
   },
   {
     id: 'fairytopia-fluff',
     name: 'Fairytopia Double Bloom',
     url: 'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?q=85&w=2560&auto=format&fit=crop',
+    description: 'Fluffy multi-layered petals in fairy blue, lilac and blush pink',
   },
   {
     id: 'pastel-peony',
     name: 'Cyan & Violet Petals',
     url: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=85&w=2560&auto=format&fit=crop',
+    description: 'Soft sky blue, magenta and white romantic blossoms',
   },
 ];
 
@@ -84,7 +87,7 @@ export const Home: React.FC = () => {
   return (
     <div className="min-h-screen pb-28">
       {/* 1. HERO SECTION: FULL-SCREEN BIBBLE FLOWER BACKGROUND */}
-      <section className="relative min-h-[95vh] sm:min-h-screen w-full flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+      <section className="relative min-h-[96vh] sm:min-h-screen w-full flex flex-col items-center justify-center text-center px-4 overflow-hidden">
         {/* Full-Screen Bibble Flower Image */}
         <div className="absolute inset-0 w-full h-full z-0 select-none overflow-hidden">
           <img
@@ -94,27 +97,31 @@ export const Home: React.FC = () => {
             loading="eager"
           />
 
-          {/* Dreamy Bibble Color Overlay: Deep Purple, Lavender, Hot Pink & Turquoise Glow */}
-          <div className="absolute inset-0 bg-gradient-to-b from-deeppurple-950/80 via-deeppurple-900/60 to-deeppurple-950/90" />
+          {/* Signature Bibble Flower Absorption Dye Shader (Turquoise/Blue, Purple, Hot Pink & White) */}
+          <div className="absolute inset-0 bg-gradient-to-b from-deeppurple-950/85 via-deeppurple-900/60 to-deeppurple-950/90" />
           <div
-            className="absolute inset-0 opacity-45 mix-blend-screen pointer-events-none"
+            className="absolute inset-0 opacity-55 mix-blend-screen pointer-events-none"
             style={{
-              backgroundImage:
-                'radial-gradient(circle at 15% 25%, rgba(45, 212, 191, 0.45) 0%, transparent 55%), radial-gradient(circle at 85% 75%, rgba(244, 63, 94, 0.5) 0%, transparent 60%)',
+              backgroundImage: `
+                radial-gradient(circle at 18% 28%, rgba(45, 212, 191, 0.5) 0%, transparent 55%),
+                radial-gradient(circle at 82% 28%, rgba(168, 85, 247, 0.5) 0%, transparent 60%),
+                radial-gradient(circle at 50% 75%, rgba(244, 63, 94, 0.55) 0%, transparent 60%),
+                radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.3) 0%, transparent 45%)
+              `,
             }}
           />
         </div>
 
         {/* Wallpaper Switcher Pill (Top Right on Hero) */}
-        <div className="absolute top-20 right-4 sm:right-6 z-20 flex items-center space-x-1.5 bg-black/40 backdrop-blur-md border border-white/20 p-1 rounded-full">
+        <div className="absolute top-20 right-4 sm:right-6 z-20 flex items-center space-x-1.5 bg-deeppurple-950/60 backdrop-blur-md border border-white/20 p-1.5 rounded-full shadow-lg">
           {BIBBLE_FLOWER_WALLPAPERS.map((wp, idx) => (
             <button
               key={wp.id}
               onClick={() => setActiveWallpaperIdx(idx)}
-              title={wp.name}
+              title={wp.description}
               className={`text-[10px] sm:text-xs px-2.5 py-1 rounded-full font-medium transition-all ${
                 activeWallpaperIdx === idx
-                  ? 'bg-turquoise-400 text-deeppurple-950 font-bold shadow'
+                  ? 'bg-gradient-to-r from-turquoise-400 to-sky-400 text-deeppurple-950 font-bold shadow'
                   : 'text-white/80 hover:text-white'
               }`}
             >
@@ -130,13 +137,24 @@ export const Home: React.FC = () => {
           transition={{ duration: 0.9, ease: 'easeOut' }}
           className="relative z-10 max-w-3xl mx-auto flex flex-col items-center text-white pt-10 sm:pt-0"
         >
-          {/* Romance pill highlighting the Bibble Flower Theme */}
-          <div className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md border border-white/25 px-4 py-1.5 rounded-full shadow-lg mb-6 text-turquoise-300">
+          {/* Bibble Flower Palette Tag */}
+          <div className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md border border-white/25 px-4 py-1.5 rounded-full shadow-lg mb-4 text-turquoise-300">
             <Sparkles className="w-4 h-4 text-turquoise-400 animate-spin-slow" />
             <span className="text-xs sm:text-sm font-serif italic text-white tracking-wide">
               Bibble Flower Sanctuary • For You
             </span>
             <Heart className="w-3.5 h-3.5 text-hotpink-400 fill-hotpink-400 animate-pulse" />
+          </div>
+
+          {/* Color swatch indicator confirming Turquoise / Blue, Purple, Pink, White */}
+          <div className="flex items-center space-x-2 mb-6 px-3 py-1 rounded-full bg-deeppurple-950/60 backdrop-blur-md border border-white/10 text-[11px] text-lavender-200">
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-turquoise-400 shadow-glow-turquoise" /> Turquoise</span>
+            <span>•</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-lavender-400" /> Purple</span>
+            <span>•</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-hotpink-400 shadow-glow-hotpink" /> Pink</span>
+            <span>•</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-white shadow-xs" /> White</span>
           </div>
 
           {/* Grand Romantic Greeting Title */}
@@ -230,7 +248,7 @@ export const Home: React.FC = () => {
             Our Memory Lane
           </h2>
           <p className="text-stone-600 font-cormorant italic text-lg sm:text-xl">
-            Because our love is built on both the unforgettable adventures and the quiet coffee cups.
+            Because our love is built on both the unforgettable adventures and the quiet ordinary days.
           </p>
         </div>
 
