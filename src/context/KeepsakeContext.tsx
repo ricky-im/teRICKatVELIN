@@ -2,21 +2,38 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { Memory, CapturedSnap, ActiveTab } from '../types';
 import { dbService, DatabaseStats } from '../services/db';
 
+interface UndoToast {
+  id: string;
+  message: string;
+  onUndo: () => Promise<void>;
+}
+
 interface KeepsakeContextType {
   // Navigation
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
 
-  // Memories
+  // Active Memories
   memories: Memory[];
   addMemory: (memory: Omit<Memory, 'id' | 'createdAt'>) => Promise<boolean>;
-  deleteMemory: (id: string) => Promise<void>;
+  deleteMemory: (id: string, permanent?: boolean) => Promise<void>;
   updateMemory: (id: string, updated: Partial<Memory>) => Promise<void>;
+  restoreMemory: (id: string) => Promise<void>;
 
-  // Captured Snaps
+  // Active Captured Snaps
   snaps: CapturedSnap[];
   addSnap: (snap: Omit<CapturedSnap, 'id' | 'createdAt'>) => Promise<boolean>;
-  deleteSnap: (id: string) => Promise<void>;
+  deleteSnap: (id: string, permanent?: boolean) => Promise<void>;
+  restoreSnap: (id: string) => Promise<void>;
+
+  // Trash & Soft Delete Management
+  deletedMemories: Memory[];
+  deletedSnaps: CapturedSnap[];
+  refreshTrash: () => Promise<void>;
+
+  // Undo Toast
+  undoToast: UndoToast | null;
+  dismissUndoToast: () => void;
 
   // Admin PIN / Lock
   isAdminUnlocked: boolean;
@@ -58,9 +75,13 @@ const KeepsakeContext = createContext<KeepsakeContextType | undefined>(undefined
 export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
 
-  // Memories & Snaps state (hydrated from IndexedDB)
+  // Memories & Snaps state (active non-deleted)
   const [memories, setMemories] = useState<Memory[]>([]);
   const [snaps, setSnaps] = useState<CapturedSnap[]>([]);
+  const [deletedMemories, setDeletedMemories] = useState<Memory[]>([]);
+  const [deletedSnaps, setDeletedSnaps] = useState<CapturedSnap[]>([]);
+  const [undoToast, setUndoToast] = useState<UndoToast | null>(null);
+
   const [adminPin, setAdminPin] = useState<string>(DEFAULT_PIN);
   const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(false);
   const [relationshipStartDate, setRelationshipStartDateState] = useState<string>(DEFAULT_START_DATE);
@@ -80,22 +101,36 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     currentIndex: 0,
   });
 
-  // Load all initial data from IndexedDB
+  const refreshTrash = useCallback(async () => {
+    try {
+      const [delMems, delSnaps] = await Promise.all([
+        dbService.getDeletedMemories(),
+        dbService.getDeletedSnaps(),
+      ]);
+      setDeletedMemories(delMems);
+      setDeletedSnaps(delSnaps);
+    } catch (e) {
+      console.warn('Failed to refresh trash', e);
+    }
+  }, []);
+
   const refreshDbStats = useCallback(async () => {
     try {
       const stats = await dbService.getStats();
       setDbStats(stats);
+      await refreshTrash();
     } catch (e) {
       console.warn('Failed to fetch DB stats', e);
     }
-  }, []);
+  }, [refreshTrash]);
 
+  // Load all initial data from IndexedDB
   useEffect(() => {
     const initializeDatabase = async () => {
       try {
         const [loadedMemories, loadedSnaps, pin, startDate] = await Promise.all([
-          dbService.getAllMemories(),
-          dbService.getAllSnaps(),
+          dbService.getAllMemories(false),
+          dbService.getAllSnaps(false),
           dbService.getSetting<string>('adminPin', DEFAULT_PIN),
           dbService.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
         ]);
@@ -113,6 +148,17 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     initializeDatabase();
   }, [refreshDbStats]);
+
+  // Auto-dismiss undo toast after 6 seconds
+  useEffect(() => {
+    if (!undoToast) return;
+    const timer = setTimeout(() => {
+      setUndoToast(null);
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [undoToast]);
+
+  const dismissUndoToast = () => setUndoToast(null);
 
   // Persist PIN
   const updateAdminPin = async (oldPin: string, newPin: string): Promise<boolean> => {
@@ -139,7 +185,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     await dbService.setSetting('relationshipStartDate', date);
   };
 
-  // Memory Actions
+  // Memory Actions (with Soft Delete & Undo)
   const addMemory = async (newMemData: Omit<Memory, 'id' | 'createdAt'>): Promise<boolean> => {
     try {
       const newMemory: Memory = {
@@ -157,13 +203,37 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
-  const deleteMemory = async (id: string) => {
+  const deleteMemory = async (id: string, permanent = false) => {
     try {
-      await dbService.deleteMemory(id);
+      const memToDelete = memories.find(m => m.id === id);
+      await dbService.deleteMemory(id, permanent);
       setMemories(prev => prev.filter(m => m.id !== id));
       refreshDbStats();
+
+      // Trigger soft delete undo toast if not permanent
+      if (!permanent && memToDelete) {
+        setUndoToast({
+          id: `undo-${Date.now()}`,
+          message: `"${memToDelete.title}" moved to trash.`,
+          onUndo: async () => {
+            await restoreMemory(id);
+            setUndoToast(null);
+          },
+        });
+      }
     } catch (err) {
       console.error('Error deleting memory from IndexedDB:', err);
+    }
+  };
+
+  const restoreMemory = async (id: string) => {
+    try {
+      await dbService.restoreMemory(id);
+      const active = await dbService.getAllMemories(false);
+      setMemories(active);
+      refreshDbStats();
+    } catch (err) {
+      console.error('Error restoring memory:', err);
     }
   };
 
@@ -180,7 +250,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
-  // Snap Actions
+  // Snap Actions (with Soft Delete & Undo)
   const addSnap = async (newSnapData: Omit<CapturedSnap, 'id' | 'createdAt'>): Promise<boolean> => {
     try {
       const newSnap: CapturedSnap = {
@@ -198,13 +268,36 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
-  const deleteSnap = async (id: string) => {
+  const deleteSnap = async (id: string, permanent = false) => {
     try {
-      await dbService.deleteSnap(id);
+      const snapToDelete = snaps.find(s => s.id === id);
+      await dbService.deleteSnap(id, permanent);
       setSnaps(prev => prev.filter(s => s.id !== id));
       refreshDbStats();
+
+      if (!permanent && snapToDelete) {
+        setUndoToast({
+          id: `undo-${Date.now()}`,
+          message: 'Snap photo moved to trash.',
+          onUndo: async () => {
+            await restoreSnap(id);
+            setUndoToast(null);
+          },
+        });
+      }
     } catch (err) {
       console.error('Error deleting snap from IndexedDB:', err);
+    }
+  };
+
+  const restoreSnap = async (id: string) => {
+    try {
+      await dbService.restoreSnap(id);
+      const active = await dbService.getAllSnaps(false);
+      setSnaps(active);
+      refreshDbStats();
+    } catch (err) {
+      console.error('Error restoring snap:', err);
     }
   };
 
@@ -232,8 +325,8 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const res = await dbService.importDatabaseJSON(jsonString);
     if (res.success) {
       const [reloadedMemories, reloadedSnaps, pin, startDate] = await Promise.all([
-        dbService.getAllMemories(),
-        dbService.getAllSnaps(),
+        dbService.getAllMemories(false),
+        dbService.getAllSnaps(false),
         dbService.getSetting<string>('adminPin', DEFAULT_PIN),
         dbService.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
       ]);
@@ -249,8 +342,8 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const resetToDefaults = async (): Promise<void> => {
     await dbService.resetToDefaults();
     const [reloadedMemories, reloadedSnaps] = await Promise.all([
-      dbService.getAllMemories(),
-      dbService.getAllSnaps(),
+      dbService.getAllMemories(false),
+      dbService.getAllSnaps(false),
     ]);
     setMemories(reloadedMemories);
     setSnaps(reloadedSnaps);
@@ -266,9 +359,16 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         addMemory,
         deleteMemory,
         updateMemory,
+        restoreMemory,
         snaps,
         addSnap,
         deleteSnap,
+        restoreSnap,
+        deletedMemories,
+        deletedSnaps,
+        refreshTrash,
+        undoToast,
+        dismissUndoToast,
         isAdminUnlocked,
         unlockAdmin,
         lockAdmin,

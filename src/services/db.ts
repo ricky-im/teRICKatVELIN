@@ -7,6 +7,8 @@ const DB_VERSION = 1;
 export interface DatabaseStats {
   memoriesCount: number;
   snapsCount: number;
+  deletedMemoriesCount: number;
+  deletedSnapsCount: number;
   estimatedSizeBytes: number;
   lastUpdated: string;
 }
@@ -41,6 +43,7 @@ class KeepsakeDB {
           const memoryStore = db.createObjectStore('memories', { keyPath: 'id' });
           memoryStore.createIndex('createdAt', 'createdAt', { unique: false });
           memoryStore.createIndex('date', 'date', { unique: false });
+          memoryStore.createIndex('deletedAt', 'deletedAt', { unique: false });
         }
 
         // 2. Snaps Object Store
@@ -48,6 +51,7 @@ class KeepsakeDB {
           const snapStore = db.createObjectStore('snaps', { keyPath: 'id' });
           snapStore.createIndex('createdAt', 'createdAt', { unique: false });
           snapStore.createIndex('timestamp', 'timestamp', { unique: false });
+          snapStore.createIndex('deletedAt', 'deletedAt', { unique: false });
         }
 
         // 3. Settings & Key-Value Store
@@ -77,8 +81,8 @@ class KeepsakeDB {
   private async seedInitialDataIfEmpty(): Promise<void> {
     if (!this.db) return;
 
-    // Check memories count
-    const existingMemories = await this.getAllMemories();
+    // Check memories count (including any soft-deleted)
+    const existingMemories = await this.getAllMemories(true);
     if (existingMemories.length === 0) {
       // Check if legacy localStorage exists
       let seededMemories = INITIAL_MEMORIES;
@@ -109,8 +113,8 @@ class KeepsakeDB {
       }
     }
 
-    // Check snaps count
-    const existingSnaps = await this.getAllSnaps();
+    // Check snaps count (including any soft-deleted)
+    const existingSnaps = await this.getAllSnaps(true);
     if (existingSnaps.length === 0) {
       let seededSnaps = INITIAL_SNAPS;
       try {
@@ -129,9 +133,21 @@ class KeepsakeDB {
     }
   }
 
-  // --- MEMORIES CRUD ---
+  // --- MEMORIES CRUD (WITH SOFT DELETE) ---
 
-  public async getAllMemories(): Promise<Memory[]> {
+  public async getMemoryById(id: string): Promise<Memory | null> {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('memories', 'readonly');
+      const store = tx.objectStore('memories');
+      const request = store.get(id);
+
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  public async getAllMemories(includeDeleted = false): Promise<Memory[]> {
     const db = await this.getDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction('memories', 'readonly');
@@ -139,11 +155,17 @@ class KeepsakeDB {
       const request = store.getAll();
 
       request.onsuccess = () => {
-        const list = (request.result as Memory[]) || [];
+        let list = (request.result as Memory[]) || [];
         // Ensure importance is set
         list.forEach(m => {
           if (!m.importance) m.importance = 'big';
         });
+
+        // Filter soft deleted unless explicitly requested
+        if (!includeDeleted) {
+          list = list.filter(m => !m.deletedAt);
+        }
+
         // Sort descending by createdAt
         list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         resolve(list);
@@ -151,6 +173,11 @@ class KeepsakeDB {
 
       request.onerror = () => reject(request.error);
     });
+  }
+
+  public async getDeletedMemories(): Promise<Memory[]> {
+    const all = await this.getAllMemories(true);
+    return all.filter(m => Boolean(m.deletedAt));
   }
 
   public async saveMemory(memory: Memory): Promise<void> {
@@ -165,8 +192,22 @@ class KeepsakeDB {
     });
   }
 
-  public async deleteMemory(id: string): Promise<void> {
+  /**
+   * Soft delete memory by default; permanent delete if permanent = true
+   */
+  public async deleteMemory(id: string, permanent = false): Promise<void> {
     const db = await this.getDB();
+    if (!permanent) {
+      // Soft Delete: stamp deletedAt
+      const mem = await this.getMemoryById(id);
+      if (mem) {
+        mem.deletedAt = Date.now();
+        await this.saveMemory(mem);
+      }
+      return;
+    }
+
+    // Permanent hard delete
     return new Promise((resolve, reject) => {
       const tx = db.transaction('memories', 'readwrite');
       const store = tx.objectStore('memories');
@@ -177,9 +218,29 @@ class KeepsakeDB {
     });
   }
 
-  // --- SNAPS CRUD ---
+  public async restoreMemory(id: string): Promise<void> {
+    const mem = await this.getMemoryById(id);
+    if (mem) {
+      delete mem.deletedAt;
+      await this.saveMemory(mem);
+    }
+  }
 
-  public async getAllSnaps(): Promise<CapturedSnap[]> {
+  // --- SNAPS CRUD (WITH SOFT DELETE) ---
+
+  public async getSnapById(id: string): Promise<CapturedSnap | null> {
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('snaps', 'readonly');
+      const store = tx.objectStore('snaps');
+      const request = store.get(id);
+
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  public async getAllSnaps(includeDeleted = false): Promise<CapturedSnap[]> {
     const db = await this.getDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction('snaps', 'readonly');
@@ -187,7 +248,10 @@ class KeepsakeDB {
       const request = store.getAll();
 
       request.onsuccess = () => {
-        const list = (request.result as CapturedSnap[]) || [];
+        let list = (request.result as CapturedSnap[]) || [];
+        if (!includeDeleted) {
+          list = list.filter(s => !s.deletedAt);
+        }
         // Sort descending by createdAt
         list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         resolve(list);
@@ -195,6 +259,11 @@ class KeepsakeDB {
 
       request.onerror = () => reject(request.error);
     });
+  }
+
+  public async getDeletedSnaps(): Promise<CapturedSnap[]> {
+    const all = await this.getAllSnaps(true);
+    return all.filter(s => Boolean(s.deletedAt));
   }
 
   public async saveSnap(snap: CapturedSnap): Promise<void> {
@@ -209,8 +278,22 @@ class KeepsakeDB {
     });
   }
 
-  public async deleteSnap(id: string): Promise<void> {
+  /**
+   * Soft delete snap by default; permanent delete if permanent = true
+   */
+  public async deleteSnap(id: string, permanent = false): Promise<void> {
     const db = await this.getDB();
+    if (!permanent) {
+      // Soft Delete: stamp deletedAt
+      const snap = await this.getSnapById(id);
+      if (snap) {
+        snap.deletedAt = Date.now();
+        await this.saveSnap(snap);
+      }
+      return;
+    }
+
+    // Permanent hard delete
     return new Promise((resolve, reject) => {
       const tx = db.transaction('snaps', 'readwrite');
       const store = tx.objectStore('snaps');
@@ -219,6 +302,14 @@ class KeepsakeDB {
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
     });
+  }
+
+  public async restoreSnap(id: string): Promise<void> {
+    const snap = await this.getSnapById(id);
+    if (snap) {
+      delete snap.deletedAt;
+      await this.saveSnap(snap);
+    }
   }
 
   public async resetToDefaults(): Promise<void> {
@@ -285,8 +376,8 @@ class KeepsakeDB {
   // --- DATABASE BACKUP & RESTORE ---
 
   public async exportDatabaseJSON(): Promise<string> {
-    const memories = await this.getAllMemories();
-    const snaps = await this.getAllSnaps();
+    const memories = await this.getAllMemories(true); // include all records
+    const snaps = await this.getAllSnaps(true);
     const adminPin = await this.getSetting<string>('adminPin', '0000');
     const startDate = await this.getSetting<string>('relationshipStartDate', '2024-04-14');
 
@@ -314,17 +405,14 @@ class KeepsakeDB {
         return { success: false, message: 'Invalid backup file format' };
       }
 
-      // Save all memories
       for (const mem of parsed.data.memories) {
         await this.saveMemory(mem);
       }
 
-      // Save all snaps
       for (const snap of parsed.data.snaps) {
         await this.saveSnap(snap);
       }
 
-      // Restore settings
       if (parsed.data.settings) {
         if (parsed.data.settings.adminPin) {
           await this.setSetting('adminPin', parsed.data.settings.adminPin);
@@ -345,16 +433,19 @@ class KeepsakeDB {
   }
 
   public async getStats(): Promise<DatabaseStats> {
-    const memories = await this.getAllMemories();
-    const snaps = await this.getAllSnaps();
+    const memories = await this.getAllMemories(false);
+    const snaps = await this.getAllSnaps(false);
+    const deletedMemories = await this.getDeletedMemories();
+    const deletedSnaps = await this.getDeletedSnaps();
 
-    // Approximate size in bytes
     const totalDataStr = JSON.stringify(memories) + JSON.stringify(snaps);
     const estimatedSizeBytes = new Blob([totalDataStr]).size;
 
     return {
       memoriesCount: memories.length,
       snapsCount: snaps.length,
+      deletedMemoriesCount: deletedMemories.length,
+      deletedSnapsCount: deletedSnaps.length,
       estimatedSizeBytes,
       lastUpdated: new Date().toLocaleTimeString(),
     };

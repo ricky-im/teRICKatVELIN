@@ -243,11 +243,9 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
               )}
               <button
                 onClick={() => {
-                  if (confirm(`Are you sure you want to delete "${memory.title}"?`)) {
-                    deleteMemory(memory.id);
-                  }
+                  deleteMemory(memory.id); // Soft delete
                 }}
-                title="Delete Memory"
+                title="Move Memory to Trash (Soft Delete)"
                 className="p-1.5 text-lavender-400 hover:text-hotpink-600 hover:bg-blush-50 rounded-lg transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
@@ -260,12 +258,12 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
   }
 
   // =========================================================================
-  // 2. ORDINARY MOMENT (PHOTO/VIDEO DOMINANT, 2+ IN A ROW ON WIDE DEVICES)
+  // 2. ORDINARY MOMENT (PHOTO/VIDEO DOMINANT, SUPPORTS MULTIPLE PHOTOS/VIDEOS)
   // =========================================================================
   return (
     <article className="col-span-1 group relative bg-white rounded-2xl p-3.5 sm:p-4 shadow-polaroid hover:shadow-polaroid-hover transition-all duration-300 border border-lavender-200/80 hover:border-turquoise-300 flex flex-col justify-between h-full">
       <div>
-        {/* PHOTO OR VIDEO DOMINATES THE CARD */}
+        {/* PHOTO OR VIDEO DOMINATES THE CARD WITH MULTI-PHOTO CAROUSEL */}
         <div
           onClick={handleOpenPhoto}
           className="relative w-full aspect-[4/3] sm:aspect-square rounded-xl overflow-hidden bg-deeppurple-950 cursor-pointer shadow-xs group/img border border-lavender-100 flex items-center justify-center"
@@ -289,7 +287,7 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
               </div>
 
               {/* Video Badge */}
-              <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-deeppurple-950/80 backdrop-blur-xs text-[10px] font-semibold text-white shadow-xs flex items-center gap-1 border border-white/10">
+              <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-deeppurple-950/80 backdrop-blur-xs text-[10px] font-semibold text-white shadow-xs flex items-center gap-1 border border-white/10 z-10">
                 <Video className="w-3 h-3 text-turquoise-400" />
                 <span>Video</span>
               </div>
@@ -298,13 +296,13 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
             <>
               <img
                 src={currentMedia}
-                alt={memory.title}
+                alt={`${memory.title} - photo ${activePhotoIdx + 1}`}
                 className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
                 loading="lazy"
               />
 
               {/* Sweet Ordinary Badge */}
-              <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-deeppurple-950/75 backdrop-blur-xs text-[10px] font-semibold text-white shadow-xs flex items-center gap-1 border border-white/10">
+              <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-deeppurple-950/75 backdrop-blur-xs text-[10px] font-semibold text-white shadow-xs flex items-center gap-1 border border-white/10 z-10">
                 <Sparkles className="w-3 h-3 text-turquoise-400" />
                 <span>Everyday Sweet</span>
               </div>
@@ -318,9 +316,52 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
             </span>
           </div>
 
+          {/* Multi-Photo Carousel Controls on Ordinary Card */}
+          {photos.length > 1 && (
+            <>
+              <button
+                onClick={handlePrevPhoto}
+                title="Previous photo/video"
+                className="absolute left-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/80 hover:bg-white text-deeppurple-950 shadow-md backdrop-blur-xs transition-all opacity-0 group-hover:opacity-100 z-20"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={handleNextPhoto}
+                title="Next photo/video"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/80 hover:bg-white text-deeppurple-950 shadow-md backdrop-blur-xs transition-all opacity-0 group-hover:opacity-100 z-20"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </>
+          )}
+
+          {/* Multi-Photo Count Badge */}
+          {photos.length > 1 && (
+            <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-deeppurple-950/80 text-white text-[10px] font-bold backdrop-blur-xs flex items-center gap-1 border border-white/10 z-10">
+              <span className="text-turquoise-300">{activePhotoIdx + 1}</span>
+              <span className="opacity-50">/</span>
+              <span>{photos.length}</span>
+            </div>
+          )}
+
+          {/* Dot indicators for multiple photos */}
+          {photos.length > 1 && (
+            <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center space-x-1 pointer-events-none z-10">
+              {photos.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1 rounded-full transition-all ${
+                    i === activePhotoIdx ? 'bg-turquoise-400 w-3' : 'bg-white/60 w-1'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+
           {/* Mood Emoji */}
-          {memory.moodEmoji && (
-            <div className="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center text-xs shadow-xs border border-lavender-100">
+          {memory.moodEmoji && photos.length <= 1 && (
+            <div className="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center text-xs shadow-xs border border-lavender-100 z-10">
               {memory.moodEmoji}
             </div>
           )}
@@ -354,6 +395,11 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
               #{tag}
             </span>
           ))}
+          {photos.length > 1 && (
+            <span className="text-turquoise-700 bg-turquoise-50 px-1.5 py-0.5 rounded-full font-mono text-[9px]">
+              {photos.length} items
+            </span>
+          )}
         </div>
 
         {isAdminUnlocked && (
@@ -369,11 +415,9 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
             )}
             <button
               onClick={() => {
-                if (confirm(`Delete "${memory.title}"?`)) {
-                  deleteMemory(memory.id);
-                }
+                deleteMemory(memory.id); // Soft delete
               }}
-              title="Delete Memory"
+              title="Move Memory to Trash (Soft Delete)"
               className="p-1 text-lavender-400 hover:text-hotpink-600"
             >
               <Trash2 className="w-3.5 h-3.5" />

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Lock, Unlock, Plus, Image as ImageIcon, Trash2, MapPin, Heart, Check, Settings, Edit3, X, Database, Download, UploadCloud, RefreshCw, ShieldCheck, Video } from 'lucide-react';
+import { Lock, Unlock, Plus, Image as ImageIcon, Trash2, MapPin, Heart, Check, Settings, Edit3, X, Database, Download, UploadCloud, RefreshCw, ShieldCheck, Video, RotateCcw } from 'lucide-react';
 import { useKeepsake } from '../context/KeepsakeContext';
 import { processMediaUpload, isVideoUrl } from '../utils/mediaHelper';
 import { Memory } from '../types';
@@ -14,6 +14,11 @@ export const AdminStudio: React.FC = () => {
     addMemory,
     updateMemory,
     deleteMemory,
+    restoreMemory,
+    deleteSnap,
+    restoreSnap,
+    deletedMemories,
+    deletedSnaps,
     relationshipStartDate,
     setRelationshipStartDate,
     dbStats,
@@ -909,6 +914,117 @@ export const AdminStudio: React.FC = () => {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Trash & Soft Delete Recovery Center */}
+      <div className="mt-12 pt-8 border-t border-lavender-200">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="font-serif text-2xl font-bold text-deeppurple-950 flex items-center gap-2">
+              <span>Trash & Recovery Center</span>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-lavender-100 text-deeppurple-800 font-sans font-semibold">
+                {deletedMemories.length + deletedSnaps.length} in trash
+              </span>
+            </h3>
+            <p className="text-xs text-lavender-500 mt-1">
+              Soft-deleted moments and snaps stay protected here. Restore them anytime or permanently erase them.
+            </p>
+          </div>
+        </div>
+
+        {deletedMemories.length > 0 || deletedSnaps.length > 0 ? (
+          <div className="space-y-4">
+            {/* Deleted Memories */}
+            {deletedMemories.map((mem) => (
+              <div
+                key={mem.id}
+                className="bg-white/70 rounded-2xl p-4 border border-lavender-200/80 flex items-center justify-between gap-4 shadow-xs"
+              >
+                <div className="flex items-center space-x-4 min-w-0">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-black flex-shrink-0 opacity-70">
+                    <img src={mem.photos[0]} alt={mem.title} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-serif font-semibold text-stone-700 text-sm truncate line-through">
+                      {mem.title}
+                    </h4>
+                    <p className="text-[11px] text-stone-400">
+                      Milestone • Moved to trash {mem.deletedAt ? new Date(mem.deletedAt).toLocaleDateString() : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2 flex-shrink-0">
+                  <button
+                    onClick={() => restoreMemory(mem.id)}
+                    className="px-3 py-1.5 rounded-xl bg-turquoise-50 hover:bg-turquoise-100 text-turquoise-800 text-xs font-semibold flex items-center space-x-1 transition-colors"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Restore</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm(`Permanently erase "${mem.title}" forever? This cannot be undone.`)) {
+                        deleteMemory(mem.id, true);
+                      }
+                    }}
+                    className="p-1.5 text-stone-400 hover:text-hotpink-600 rounded-lg transition-colors"
+                    title="Permanently Delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {/* Deleted Snaps */}
+            {deletedSnaps.map((snap) => (
+              <div
+                key={snap.id}
+                className="bg-white/70 rounded-2xl p-4 border border-lavender-200/80 flex items-center justify-between gap-4 shadow-xs"
+              >
+                <div className="flex items-center space-x-4 min-w-0">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-black flex-shrink-0 opacity-70">
+                    <img src={snap.imageData} alt={snap.caption} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-handwriting font-semibold text-stone-700 text-base truncate line-through">
+                      "{snap.caption}"
+                    </h4>
+                    <p className="text-[11px] text-stone-400">
+                      Camera Snap • Moved to trash {snap.deletedAt ? new Date(snap.deletedAt).toLocaleDateString() : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2 flex-shrink-0">
+                  <button
+                    onClick={() => restoreSnap(snap.id)}
+                    className="px-3 py-1.5 rounded-xl bg-turquoise-50 hover:bg-turquoise-100 text-turquoise-800 text-xs font-semibold flex items-center space-x-1 transition-colors"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Restore</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm('Permanently erase this snap photo forever? This cannot be undone.')) {
+                        deleteSnap(snap.id, true);
+                      }
+                    }}
+                    className="p-1.5 text-stone-400 hover:text-hotpink-600 rounded-lg transition-colors"
+                    title="Permanently Delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="p-6 bg-lavender-50/50 rounded-2xl border border-lavender-100 text-center text-xs text-lavender-500">
+            Trash is currently empty. All precious memories and snaps are active and safe! ✨
+          </div>
+        )}
       </div>
     </div>
   );

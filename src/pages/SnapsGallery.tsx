@@ -285,14 +285,12 @@ export const SnapsGallery: React.FC = () => {
                       <Download className="w-3.5 h-3.5" />
                     </button>
 
-                    {/* Delete Snap */}
+                    {/* Delete Snap (Soft Delete) */}
                     <button
                       onClick={() => {
-                        if (confirm('Delete this snap from database? This cannot be undone.')) {
-                          deleteSnap(snap.id);
-                        }
+                        deleteSnap(snap.id);
                       }}
-                      title="Delete Snap"
+                      title="Move Snap to Trash (Soft Delete)"
                       className="p-1.5 rounded-lg text-lavender-400 hover:text-hotpink-600 hover:bg-blush-50 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
