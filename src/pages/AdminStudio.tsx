@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { Lock, Unlock, Plus, Image as ImageIcon, Trash2, MapPin, Heart, Check, Settings, Edit3, X, Database, Download, UploadCloud, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Lock, Unlock, Plus, Image as ImageIcon, Trash2, MapPin, Heart, Check, Settings, Edit3, X, Database, Download, UploadCloud, RefreshCw, ShieldCheck, Video } from 'lucide-react';
 import { useKeepsake } from '../context/KeepsakeContext';
-import { compressImage } from '../utils/imageCompressor';
+import { processMediaUpload, isVideoUrl } from '../utils/mediaHelper';
 import { Memory } from '../types';
 
 export const AdminStudio: React.FC = () => {
@@ -85,22 +85,23 @@ export const AdminStudio: React.FC = () => {
     }
   };
 
-  // Add photos via file upload (with automatic compression)
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Add photos or videos via file upload
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
     try {
       setIsSubmitting(true);
-      const newPhotoUrls: string[] = [];
+      const newMediaUrls: string[] = [];
       for (let i = 0; i < files.length; i++) {
-        const compressed = await compressImage(files[i], 1200, 1200, 0.85);
-        newPhotoUrls.push(compressed);
+        const processed = await processMediaUpload(files[i]);
+        newMediaUrls.push(processed.url);
       }
-      setPhotos(prev => [...prev, ...newPhotoUrls]);
-    } catch (err) {
-      console.error('Failed to compress uploaded photo', err);
-      alert('Could not upload one or more photos.');
+      setPhotos(prev => [...prev, ...newMediaUrls]);
+    } catch (err: unknown) {
+      console.error('Failed to process uploaded media', err);
+      const msg = err instanceof Error ? err.message : 'Could not upload one or more files.';
+      alert(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -718,24 +719,33 @@ export const AdminStudio: React.FC = () => {
             />
           </div>
 
-          {/* Multi-Photo Album Inputs & Previews */}
+          {/* Multi-Photo & Video Album Inputs & Previews */}
           <div className="pt-2">
-            <label className="block text-xs font-semibold text-deeppurple-900 mb-2">
-              Milestone Photos (Upload or Paste URLs)
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-xs font-semibold text-deeppurple-900">
+                Milestone Photos & Videos (Upload or Paste URLs)
+              </label>
+              <span className="text-[11px] text-turquoise-600 font-medium">
+                Supports Images & Video Clips (MP4, WebM, MOV)
+              </span>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-lavender-300 hover:border-turquoise-400 rounded-2xl bg-lavender-50/30 cursor-pointer transition-colors group">
-                <ImageIcon className="w-6 h-6 text-turquoise-500 mb-1 group-hover:scale-110 transition-transform" />
+                <div className="flex items-center space-x-1.5 mb-1 text-turquoise-500 group-hover:scale-110 transition-transform">
+                  <ImageIcon className="w-5 h-5" />
+                  <span className="text-xs text-lavender-400">/</span>
+                  <Video className="w-5 h-5" />
+                </div>
                 <span className="text-xs font-semibold text-deeppurple-900">
-                  Upload Photos from Device
+                  Upload Photos & Videos from Device
                 </span>
-                <span className="text-[10px] text-lavender-500">Multiple files supported</span>
+                <span className="text-[10px] text-lavender-500">Multiple photos and video clips supported</span>
                 <input
                   type="file"
                   multiple
-                  accept="image/*"
-                  onChange={handleFileUpload}
+                  accept="image/*,video/*,video/mp4,video/webm,video/quicktime"
+                  onChange={handleMediaUpload}
                   className="hidden"
                 />
               </label>
@@ -744,7 +754,7 @@ export const AdminStudio: React.FC = () => {
                 <div className="flex gap-2">
                   <input
                     type="url"
-                    placeholder="Or paste photo image URL..."
+                    placeholder="Or paste photo or video URL (.mp4, .webm, img)..."
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     className="flex-1 p-2 text-xs rounded-xl bg-lavender-50/40 border border-lavender-200 focus:outline-none focus:border-turquoise-400"
@@ -758,35 +768,49 @@ export const AdminStudio: React.FC = () => {
                   </button>
                 </div>
                 <p className="text-[10px] text-lavender-400">
-                  Unsplash, cloud links, or local pictures all persist in IndexedDB.
+                  Photos, gifs, and short video clips all persist safely in IndexedDB.
                 </p>
               </div>
             </div>
 
-            {/* Photo Previews */}
+            {/* Media Previews (Photos & Videos) */}
             {photos.length > 0 && (
               <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
-                {photos.map((url, idx) => (
-                  <div
-                    key={idx}
-                    className="relative flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border border-lavender-200 group shadow-xs"
-                  >
-                    <img src={url} alt="Preview" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => handleRemovePhoto(idx)}
-                      className="absolute top-1 right-1 p-1 rounded-full bg-deeppurple-950/70 text-white hover:bg-hotpink-600 transition-colors"
-                      title="Remove photo"
+                {photos.map((url, idx) => {
+                  const isVid = isVideoUrl(url);
+                  return (
+                    <div
+                      key={idx}
+                      className="relative flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border border-lavender-200 group shadow-xs bg-black"
                     >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                    {idx === 0 && (
-                      <span className="absolute bottom-1 left-1 bg-deeppurple-950/70 text-turquoise-300 text-[9px] px-1.5 py-0.5 rounded font-mono">
-                        Cover
-                      </span>
-                    )}
-                  </div>
-                ))}
+                      {isVid ? (
+                        <div className="w-full h-full relative flex items-center justify-center bg-black">
+                          <video src={url} className="w-full h-full object-cover" muted />
+                          <span className="absolute top-1 left-1 bg-deeppurple-950/80 text-turquoise-300 text-[8px] px-1 py-0.5 rounded font-mono flex items-center gap-0.5 border border-turquoise-400/30">
+                            <Video className="w-2.5 h-2.5" /> Video
+                          </span>
+                        </div>
+                      ) : (
+                        <img src={url} alt="Preview" className="w-full h-full object-cover" />
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePhoto(idx)}
+                        className="absolute top-1 right-1 p-1 rounded-full bg-deeppurple-950/70 text-white hover:bg-hotpink-600 transition-colors z-10"
+                        title="Remove item"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+
+                      {idx === 0 && (
+                        <span className="absolute bottom-1 left-1 bg-deeppurple-950/70 text-turquoise-300 text-[9px] px-1.5 py-0.5 rounded font-mono z-10">
+                          Cover
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -857,7 +881,7 @@ export const AdminStudio: React.FC = () => {
                   <p className="text-xs text-lavender-500 flex items-center gap-2">
                     <span>{mem.date}</span>
                     <span>•</span>
-                    <span>{mem.photos.length} photos</span>
+                    <span>{mem.photos.length} media items</span>
                   </p>
                 </div>
               </div>

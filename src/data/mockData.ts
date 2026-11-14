@@ -61,6 +61,7 @@ export const INITIAL_MEMORIES: Memory[] = [
     description: `We set out just to grab groceries, but got hopelessly lost among rows of double bubble 'Bibble' tulips with their enchanting petals of turquoise-cyan, violet-purple, hot pink, and white edges. Seeing your eyes light up like fireworks when I handed you the wrapped bouquet was worth more than all the treasures in the world.`,
     photos: [
       'https://images.unsplash.com/photo-1520763185298-1b434c919102?q=80&w=1200&auto=format&fit=crop',
+      'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
       'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?q=80&w=1200&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1563245372-f21724e3856d?q=80&w=1200&auto=format&fit=crop',
     ],

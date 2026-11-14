@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Calendar, MapPin, Tag, ChevronLeft, ChevronRight, Maximize2, Trash2, Edit3, Star, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { Calendar, MapPin, Tag, ChevronLeft, ChevronRight, Maximize2, Trash2, Edit3, Star, Sparkles, ChevronDown, ChevronUp, Play, Video } from 'lucide-react';
 import { Memory } from '../types';
 import { useKeepsake } from '../context/KeepsakeContext';
+import { isVideoUrl } from '../utils/mediaHelper';
 
 interface MemoryCardProps {
   memory: Memory;
@@ -19,7 +20,8 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
     ? memory.photos
     : ['https://images.unsplash.com/photo-1520763185298-1b434c919102?q=80&w=1200&auto=format&fit=crop'];
 
-  const currentPhoto = photos[activePhotoIdx] || photos[0];
+  const currentMedia = photos[activePhotoIdx] || photos[0];
+  const isCurrentVideo = isVideoUrl(currentMedia);
 
   const handleNextPhoto = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -36,7 +38,7 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
   };
 
   // =========================================================================
-  // 1. BIG MOMENT (CINEMATIC PHOTO-FIRST SHOWCASE, SPANS FULL WIDTH)
+  // 1. BIG MOMENT (CINEMATIC PHOTO & VIDEO SHOWCASE, SPANS FULL WIDTH)
   // =========================================================================
   if (isBig) {
     return (
@@ -83,27 +85,52 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
           {memory.title}
         </h3>
 
-        {/* PHOTO-FIRST CENTERPIECE (Expansive, High-Resolution Visual) */}
+        {/* MEDIA-FIRST CENTERPIECE (Expansive, High-Resolution Visual or Video) */}
         <div className="relative w-full">
           <div
             onClick={handleOpenPhoto}
-            className="relative w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-[21/10] rounded-2xl overflow-hidden bg-deeppurple-950/10 cursor-pointer shadow-md group/img border border-lavender-200"
+            className="relative w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-[21/10] rounded-2xl overflow-hidden bg-deeppurple-950 cursor-pointer shadow-md group/img border border-lavender-200 flex items-center justify-center"
           >
-            <img
-              src={currentPhoto}
-              alt={`${memory.title} - photo ${activePhotoIdx + 1}`}
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/img:scale-105"
-              loading="lazy"
-            />
+            {isCurrentVideo ? (
+              <div className="relative w-full h-full flex items-center justify-center bg-black">
+                <video
+                  src={currentMedia}
+                  playsInline
+                  muted
+                  loop
+                  autoPlay
+                  className="w-full h-full object-cover"
+                />
+
+                {/* Big Video Indicator & Play Button Overlay */}
+                <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover/img:bg-black/15 transition-colors pointer-events-none">
+                  <div className="w-16 h-16 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-center text-deeppurple-950 shadow-2xl group-hover/img:scale-110 transition-transform">
+                    <Play className="w-7 h-7 ml-1 text-hotpink-600 fill-hotpink-600" />
+                  </div>
+                </div>
+
+                <div className="absolute top-3 left-3 flex items-center space-x-1.5 px-3 py-1 rounded-full bg-deeppurple-950/80 backdrop-blur-md text-white text-xs font-semibold shadow border border-turquoise-400/30">
+                  <Video className="w-3.5 h-3.5 text-turquoise-400" />
+                  <span>Video Clip</span>
+                </div>
+              </div>
+            ) : (
+              <img
+                src={currentMedia}
+                alt={`${memory.title} - photo ${activePhotoIdx + 1}`}
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/img:scale-105"
+                loading="lazy"
+              />
+            )}
 
             {/* Subtle cinematic gradient vignette */}
-            <div className="absolute inset-0 bg-gradient-to-t from-deeppurple-950/70 via-transparent to-transparent opacity-50 group-hover/img:opacity-30 transition-opacity" />
+            <div className="absolute inset-0 bg-gradient-to-t from-deeppurple-950/70 via-transparent to-transparent opacity-40 group-hover/img:opacity-20 transition-opacity pointer-events-none" />
 
             {/* Expand Fullscreen Button */}
             <button
               onClick={handleOpenPhoto}
               title="View Fullscreen"
-              className="absolute top-3 right-3 p-2.5 rounded-full bg-deeppurple-950/65 text-white backdrop-blur-md opacity-0 group-hover/img:opacity-100 transition-opacity hover:bg-deeppurple-900 shadow-md"
+              className="absolute top-3 right-3 p-2.5 rounded-full bg-deeppurple-950/65 text-white backdrop-blur-md opacity-0 group-hover/img:opacity-100 transition-opacity hover:bg-deeppurple-900 shadow-md z-10"
             >
               <Maximize2 className="w-4 h-4" />
             </button>
@@ -113,50 +140,59 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
               <>
                 <button
                   onClick={handlePrevPhoto}
-                  title="Previous photo"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/85 hover:bg-white text-deeppurple-950 shadow-lg backdrop-blur-sm transition-all"
+                  title="Previous item"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/85 hover:bg-white text-deeppurple-950 shadow-lg backdrop-blur-sm transition-all z-10"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={handleNextPhoto}
-                  title="Next photo"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/85 hover:bg-white text-deeppurple-950 shadow-lg backdrop-blur-sm transition-all"
+                  title="Next item"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/85 hover:bg-white text-deeppurple-950 shadow-lg backdrop-blur-sm transition-all z-10"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
               </>
             )}
 
-            {/* Photos count pill */}
+            {/* Items count pill */}
             {photos.length > 1 && (
-              <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-deeppurple-950/80 text-white text-xs font-semibold backdrop-blur-xs flex items-center gap-1.5 border border-white/10 shadow-sm">
+              <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-deeppurple-950/80 text-white text-xs font-semibold backdrop-blur-xs flex items-center gap-1.5 border border-white/10 shadow-sm z-10">
                 <span className="text-turquoise-300">{activePhotoIdx + 1}</span>
                 <span className="opacity-50">/</span>
-                <span>{photos.length} photos</span>
+                <span>{photos.length} items</span>
               </div>
             )}
           </div>
 
-          {/* Thumbnail Strip for Multi-Photo Albums */}
+          {/* Thumbnail Strip for Multi-Media Albums */}
           {photos.length > 1 && (
             <div className="flex items-center gap-2.5 mt-3 overflow-x-auto pb-1 scrollbar-none">
-              {photos.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActivePhotoIdx(idx);
-                  }}
-                  className={`relative flex-shrink-0 w-16 h-14 sm:w-20 sm:h-16 rounded-xl overflow-hidden border-2 transition-all ${
-                    idx === activePhotoIdx
-                      ? 'border-turquoise-400 scale-105 shadow-md shadow-turquoise-400/30'
-                      : 'border-transparent opacity-60 hover:opacity-100'
-                  }`}
-                >
-                  <img src={img} alt="Thumb" className="w-full h-full object-cover" />
-                </button>
-              ))}
+              {photos.map((item, idx) => {
+                const itemIsVideo = isVideoUrl(item);
+                return (
+                  <button
+                    key={idx}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActivePhotoIdx(idx);
+                    }}
+                    className={`relative flex-shrink-0 w-16 h-14 sm:w-20 sm:h-16 rounded-xl overflow-hidden border-2 transition-all bg-black ${
+                      idx === activePhotoIdx
+                        ? 'border-turquoise-400 scale-105 shadow-md shadow-turquoise-400/30'
+                        : 'border-transparent opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    {itemIsVideo ? (
+                      <div className="w-full h-full flex items-center justify-center bg-deeppurple-950 text-turquoise-300">
+                        <Video className="w-5 h-5" />
+                      </div>
+                    ) : (
+                      <img src={item} alt="Thumb" className="w-full h-full object-cover" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -224,31 +260,59 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
   }
 
   // =========================================================================
-  // 2. ORDINARY MOMENT (PHOTO-DOMINANT, MULTI-COLUMN IN A ROW ON WIDE DEVICES)
+  // 2. ORDINARY MOMENT (PHOTO/VIDEO DOMINANT, 2+ IN A ROW ON WIDE DEVICES)
   // =========================================================================
   return (
     <article className="col-span-1 group relative bg-white rounded-2xl p-3.5 sm:p-4 shadow-polaroid hover:shadow-polaroid-hover transition-all duration-300 border border-lavender-200/80 hover:border-turquoise-300 flex flex-col justify-between h-full">
       <div>
-        {/* PHOTO DOMINATES THE CARD (Aspect 4/3 or Square) */}
+        {/* PHOTO OR VIDEO DOMINATES THE CARD */}
         <div
           onClick={handleOpenPhoto}
-          className="relative w-full aspect-[4/3] sm:aspect-square rounded-xl overflow-hidden bg-deeppurple-950/10 cursor-pointer shadow-xs group/img border border-lavender-100"
+          className="relative w-full aspect-[4/3] sm:aspect-square rounded-xl overflow-hidden bg-deeppurple-950 cursor-pointer shadow-xs group/img border border-lavender-100 flex items-center justify-center"
         >
-          <img
-            src={currentPhoto}
-            alt={memory.title}
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
-            loading="lazy"
-          />
+          {isCurrentVideo ? (
+            <div className="relative w-full h-full flex items-center justify-center bg-black">
+              <video
+                src={currentMedia}
+                playsInline
+                muted
+                loop
+                autoPlay
+                className="w-full h-full object-cover"
+              />
 
-          {/* Sweet Ordinary Badge */}
-          <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-deeppurple-950/75 backdrop-blur-xs text-[10px] font-semibold text-white shadow-xs flex items-center gap-1 border border-white/10">
-            <Sparkles className="w-3 h-3 text-turquoise-400" />
-            <span>Everyday Sweet</span>
-          </div>
+              {/* Play Button Icon Overlay */}
+              <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover/img:bg-black/10 transition-colors pointer-events-none">
+                <div className="w-11 h-11 rounded-full bg-white/85 flex items-center justify-center text-deeppurple-950 shadow-md group-hover/img:scale-110 transition-transform">
+                  <Play className="w-4 h-4 ml-0.5 text-hotpink-600 fill-hotpink-600" />
+                </div>
+              </div>
+
+              {/* Video Badge */}
+              <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-deeppurple-950/80 backdrop-blur-xs text-[10px] font-semibold text-white shadow-xs flex items-center gap-1 border border-white/10">
+                <Video className="w-3 h-3 text-turquoise-400" />
+                <span>Video</span>
+              </div>
+            </div>
+          ) : (
+            <>
+              <img
+                src={currentMedia}
+                alt={memory.title}
+                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
+                loading="lazy"
+              />
+
+              {/* Sweet Ordinary Badge */}
+              <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-deeppurple-950/75 backdrop-blur-xs text-[10px] font-semibold text-white shadow-xs flex items-center gap-1 border border-white/10">
+                <Sparkles className="w-3 h-3 text-turquoise-400" />
+                <span>Everyday Sweet</span>
+              </div>
+            </>
+          )}
 
           {/* Fullscreen icon overlay */}
-          <div className="absolute inset-0 bg-deeppurple-950/20 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
+          <div className="absolute inset-0 bg-deeppurple-950/20 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
             <span className="p-2 rounded-full bg-white/90 text-deeppurple-950 shadow">
               <Maximize2 className="w-3.5 h-3.5" />
             </span>

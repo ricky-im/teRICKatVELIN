@@ -96,11 +96,15 @@ class KeepsakeDB {
         await this.saveMemory(mem);
       }
     } else {
-      // Seamlessly sync any new initial memories (like newly added ordinary moments)
+      // Seamlessly sync any new initial memories or update initial items with new media
       for (const mem of INITIAL_MEMORIES) {
-        const found = existingMemories.some(m => m.id === mem.id);
-        if (!found) {
+        const existing = existingMemories.find(m => m.id === mem.id);
+        if (!existing) {
           await this.saveMemory(mem);
+        } else if (mem.photos.some(p => p.endsWith('.mp4')) && !existing.photos.some(p => p.endsWith('.mp4'))) {
+          // Sync sample video addition
+          existing.photos = mem.photos;
+          await this.saveMemory(existing);
         }
       }
     }

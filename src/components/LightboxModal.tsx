@@ -1,7 +1,8 @@
 import React, { useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, Download, Heart } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Download, Heart, Video } from 'lucide-react';
 import { useKeepsake } from '../context/KeepsakeContext';
+import { isVideoUrl } from '../utils/mediaHelper';
 
 export const LightboxModal: React.FC = () => {
   const { lightboxState, closeLightbox, openLightbox } = useKeepsake();
@@ -35,12 +36,13 @@ export const LightboxModal: React.FC = () => {
 
   if (!isOpen || images.length === 0) return null;
 
-  const currentImage = images[currentIndex] || images[0];
+  const currentMedia = images[currentIndex] || images[0];
+  const isVideo = isVideoUrl(currentMedia);
 
   const handleDownload = () => {
     const link = document.createElement('a');
-    link.href = currentImage;
-    link.download = `romantic-keepsake-${Date.now()}.jpg`;
+    link.href = currentMedia;
+    link.download = isVideo ? `romantic-keepsake-video-${Date.now()}.mp4` : `romantic-keepsake-${Date.now()}.jpg`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -61,9 +63,13 @@ export const LightboxModal: React.FC = () => {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center space-x-2">
-            <Heart className="w-5 h-5 text-hotpink-400 fill-hotpink-400" />
+            {isVideo ? (
+              <Video className="w-5 h-5 text-turquoise-400" />
+            ) : (
+              <Heart className="w-5 h-5 text-hotpink-400 fill-hotpink-400" />
+            )}
             <span className="font-serif italic text-sm tracking-wide text-lavender-200">
-              {title || 'Cherished Moment'}
+              {title || (isVideo ? 'Video Moment' : 'Cherished Moment')}
             </span>
             {images.length > 1 && (
               <span className="text-xs bg-white/10 px-2.5 py-1 rounded-full text-turquoise-300 font-medium">
@@ -75,7 +81,7 @@ export const LightboxModal: React.FC = () => {
           <div className="flex items-center space-x-2">
             <button
               onClick={handleDownload}
-              title="Download photo"
+              title={isVideo ? 'Download video clip' : 'Download photo'}
               className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
             >
               <Download className="w-5 h-5 text-turquoise-300" />
@@ -98,7 +104,7 @@ export const LightboxModal: React.FC = () => {
               handlePrev();
             }}
             className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white transition-all backdrop-blur-sm z-20"
-            aria-label="Previous photo"
+            aria-label="Previous item"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -112,7 +118,7 @@ export const LightboxModal: React.FC = () => {
               handleNext();
             }}
             className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white transition-all backdrop-blur-sm z-20"
-            aria-label="Next photo"
+            aria-label="Next item"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
@@ -124,15 +130,26 @@ export const LightboxModal: React.FC = () => {
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.92, opacity: 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="relative max-w-4xl max-h-[85vh] flex flex-col items-center pointer-events-auto"
+          className="relative max-w-4xl max-h-[85vh] flex flex-col items-center pointer-events-auto w-full"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="relative group overflow-hidden rounded-2xl shadow-2xl bg-black border border-white/15 max-h-[72vh] flex items-center justify-center">
-            <img
-              src={currentImage}
-              alt={title || 'Memory photo'}
-              className="max-h-[72vh] w-auto max-w-full object-contain rounded-2xl select-none"
-            />
+          <div className="relative group overflow-hidden rounded-2xl shadow-2xl bg-black border border-white/15 max-h-[72vh] flex items-center justify-center max-w-full">
+            {isVideo ? (
+              <video
+                key={currentMedia}
+                src={currentMedia}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-[72vh] w-auto max-w-full rounded-2xl"
+              />
+            ) : (
+              <img
+                src={currentMedia}
+                alt={title || 'Memory photo'}
+                className="max-h-[72vh] w-auto max-w-full object-contain rounded-2xl select-none"
+              />
+            )}
           </div>
 
           {/* Caption / Note if provided */}
@@ -144,22 +161,31 @@ export const LightboxModal: React.FC = () => {
             </div>
           )}
 
-          {/* Thumbnail list when multi-photo */}
+          {/* Thumbnail list when multi-photo/video */}
           {images.length > 1 && (
             <div className="flex items-center space-x-2 mt-4 overflow-x-auto max-w-full px-2 py-1 scrollbar-none">
-              {images.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => openLightbox(images, idx, title, caption)}
-                  className={`relative flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden border-2 transition-all ${
-                    idx === currentIndex
-                      ? 'border-turquoise-400 scale-105 shadow-lg shadow-turquoise-400/30'
-                      : 'border-transparent opacity-50 hover:opacity-100'
-                  }`}
-                >
-                  <img src={img} alt="Thumbnail" className="w-full h-full object-cover" />
-                </button>
-              ))}
+              {images.map((item, idx) => {
+                const itemIsVideo = isVideoUrl(item);
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => openLightbox(images, idx, title, caption)}
+                    className={`relative flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden border-2 transition-all bg-black ${
+                      idx === currentIndex
+                        ? 'border-turquoise-400 scale-105 shadow-lg shadow-turquoise-400/30'
+                        : 'border-transparent opacity-50 hover:opacity-100'
+                    }`}
+                  >
+                    {itemIsVideo ? (
+                      <div className="w-full h-full flex items-center justify-center bg-deeppurple-900 text-turquoise-300">
+                        <Video className="w-5 h-5" />
+                      </div>
+                    ) : (
+                      <img src={item} alt="Thumbnail" className="w-full h-full object-cover" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
         </motion.div>

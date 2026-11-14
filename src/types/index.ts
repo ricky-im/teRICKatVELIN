@@ -1,3 +1,10 @@
+export type MediaType = 'image' | 'video';
+
+export interface MediaItem {
+  url: string;
+  type: MediaType;
+}
+
 export interface Memory {
   id: string;
   title: string;
@@ -5,7 +12,8 @@ export interface Memory {
   location: string;
   tags: string[];
   description: string;
-  photos: string[];
+  photos: string[]; // List of media URLs (images and videos) for backwards-compatibility
+  media?: MediaItem[];
   moodEmoji?: string;
   importance?: 'big' | 'ordinary'; // Big Milestone vs Sweet Everyday Moment
   createdAt: number;
