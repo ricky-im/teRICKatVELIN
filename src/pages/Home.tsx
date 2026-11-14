@@ -322,9 +322,9 @@ export const Home: React.FC = () => {
           </div>
         </div>
 
-        {/* Memory Cards Feed */}
+        {/* Memory Cards Feed: Big Moments span full width, Ordinary moments form 2 or more cards in a row on wide devices */}
         {filteredMemories.length > 0 ? (
-          <div className="space-y-8 sm:space-y-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
             {filteredMemories.map((memory) => (
               <MemoryCard key={memory.id} memory={memory} />
             ))}
