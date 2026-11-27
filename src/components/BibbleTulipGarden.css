@@ -1,0 +1,974 @@
+.bibble-garden-stage {
+  /* Default Theme: Bibble Tulip (Bioluminescent Blue & Purple) */
+  --bg-top: #02030a;
+  --bg-mid: #060919;
+  --bg-bottom: #0b112c;
+
+  /* Tulip Outer & Inner Petal Gradients (Blue + Violet/Purple) */
+  --petal-top: #d8f6ff;
+  --petal-mid-1: #59c3ff;
+  --petal-mid-2: #6b5bff;
+  --petal-base: #341669;
+  --petal-inner-top: #f3e8ff;
+  --petal-inner-mid: #a855f7;
+  --petal-inner-base: #2e1065;
+  --petal-rim-light: rgba(186, 248, 255, 0.8);
+  --core-glow: rgba(116, 212, 255, 0.9);
+  --core-glow-secondary: rgba(168, 85, 247, 0.75);
+  --stamen-tip: #fef08a;
+  --stamen-glow: #60efff;
+  --sparkle-color: #a5f3fc;
+  --sparkle-shadow: #818cf8;
+
+  /* Stems & Tulip Leaves (Teal-Emerald Bioluminescent Green) */
+  --stem-top: #5eead4;
+  --stem-mid: #14b8a6;
+  --stem-base: #064e3b;
+  --leaf-light: #5eead4;
+  --leaf-mid: #0d9488;
+  --leaf-dark: #064e3b;
+  --leaf-glow: rgba(45, 212, 191, 0.28);
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-top);
+  user-select: none;
+}
+
+/* Classic White Tulip Theme */
+.bibble-garden-stage[data-theme="white"] {
+  --petal-top: #ffffff;
+  --petal-mid-1: #f1f5f9;
+  --petal-mid-2: #cbd5e1;
+  --petal-base: #64748b;
+  --petal-inner-top: #fef9c3;
+  --petal-inner-mid: #e2e8f0;
+  --petal-inner-base: #475569;
+  --petal-rim-light: rgba(255, 255, 255, 0.95);
+  --core-glow: rgba(254, 240, 138, 0.9);
+  --core-glow-secondary: rgba(226, 232, 240, 0.7);
+  --stamen-tip: #fde047;
+  --stamen-glow: #fef08a;
+  --sparkle-color: #fef08a;
+  --sparkle-shadow: #ffffff;
+}
+
+/* Soft Romantic Pink Tulip Theme */
+.bibble-garden-stage[data-theme="pink"] {
+  --petal-top: #ffe4e6;
+  --petal-mid-1: #fb7185;
+  --petal-mid-2: #e11d48;
+  --petal-base: #881337;
+  --petal-inner-top: #fce7f3;
+  --petal-inner-mid: #f472b6;
+  --petal-inner-base: #831843;
+  --petal-rim-light: rgba(254, 205, 211, 0.88);
+  --core-glow: rgba(251, 113, 133, 0.9);
+  --core-glow-secondary: rgba(244, 114, 182, 0.75);
+  --stamen-tip: #fef08a;
+  --stamen-glow: #fb7185;
+  --sparkle-color: #fecdd3;
+  --sparkle-shadow: #fb7185;
+}
+
+/* Pause animations until loaded */
+.bibble-garden-stage.not-loaded * {
+  animation-play-state: paused !important;
+}
+
+.bibble-garden-stage .particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Night Sky Background & Soft Aurora */
+.bibble-garden-stage .night-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+      ellipse at 50% 25%,
+      var(--bg-mid) 0%,
+      var(--bg-top) 70%
+    ),
+    linear-gradient(to top, var(--bg-bottom) 0%, var(--bg-top) 100%);
+}
+
+.bibble-garden-stage .aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  pointer-events: none;
+  transition: background 0.8s ease;
+}
+
+.bibble-garden-stage .aurora--1 {
+  width: 65vw;
+  height: 45vh;
+  top: 8%;
+  left: 18%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow) 0%,
+    var(--core-glow-secondary) 55%,
+    transparent 80%
+  );
+  animation: bgAuroraDrift 14s ease-in-out infinite alternate;
+}
+
+.bibble-garden-stage .aurora--2 {
+  width: 55vw;
+  height: 40vh;
+  bottom: 10%;
+  right: 15%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow-secondary) 0%,
+    rgba(20, 184, 166, 0.35) 60%,
+    transparent 80%
+  );
+  animation: bgAuroraDrift 18s ease-in-out infinite alternate-reverse;
+}
+
+.bibble-garden-stage .moon-glow {
+  position: absolute;
+  top: -12vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 55vmin;
+  height: 55vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(186, 230, 253, 0.14) 0%,
+    rgba(139, 92, 246, 0.06) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Garden Stage */
+.bibble-garden-stage .garden {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  perspective: 1000px;
+}
+
+.bibble-garden-stage .ground-mist {
+  position: absolute;
+  bottom: -6vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 95vw;
+  height: 28vmin;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(45, 212, 191, 0.18) 0%,
+    rgba(107, 91, 255, 0.12) 45%,
+    transparent 75%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.bibble-garden-stage .flowers {
+  position: relative;
+  width: 100vmin;
+  height: 90vmin;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transform: translateY(-12vh);
+  transform-origin: bottom center;
+}
+
+/* iPhone 12 / Portrait Mobile Optimization (e.g. 390x844) */
+@media (max-width: 639px) {
+  .bibble-garden-stage .flowers {
+    transform: translateY(-22vh) scale(1.18);
+  }
+}
+
+/* iPad Portrait & Landscape Optimization (768px - 1024px) */
+@media (min-width: 640px) and (max-width: 1024px) {
+  .bibble-garden-stage .flowers {
+    transform: translateY(-16vh) scale(1.04);
+  }
+}
+
+/* =========================================
+   TULIP COMPONENT STRUCTURE
+   ========================================= */
+.bibble-garden-stage .tulip {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(var(--tilt, 0deg)) scale(var(--scale, 1));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  animation: bgTulipSway 5.5s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+
+.bibble-garden-stage .tulip--1 {
+  margin-left: -12vmin;
+  z-index: 9;
+}
+.bibble-garden-stage .tulip--2 {
+  margin-left: 0vmin;
+  z-index: 12;
+}
+.bibble-garden-stage .tulip--3 {
+  margin-left: 12vmin;
+  z-index: 9;
+}
+.bibble-garden-stage .tulip--4 {
+  margin-left: -22vmin;
+  z-index: 7;
+}
+.bibble-garden-stage .tulip--5 {
+  margin-left: 22vmin;
+  z-index: 7;
+}
+
+/* =========================================
+   STAGE 1 & 2: TULIP STEM & ATTACHED LEAVES
+   ========================================= */
+.bibble-garden-stage .tulip__stem {
+  position: relative;
+  width: 1.5vmin;
+  height: var(--stem-h, 48vmin);
+  background: linear-gradient(
+    to top,
+    var(--stem-base) 0%,
+    var(--stem-mid) 60%,
+    var(--stem-top) 100%
+  );
+  border-radius: 1vmin;
+  box-shadow: 0 0 2vmin var(--leaf-glow),
+    inset 0.25vmin 0 0.5vmin rgba(255, 255, 255, 0.35);
+  transform-origin: bottom center;
+  animation: bgGrowStem 1.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--delay, 0s);
+}
+
+.bibble-garden-stage .tulip__stem-leaf {
+  position: absolute;
+  background: linear-gradient(
+    to top,
+    var(--leaf-dark) 0%,
+    var(--leaf-mid) 58%,
+    var(--leaf-light) 100%
+  );
+  box-shadow: 0 0 1.8vmin var(--leaf-glow),
+    inset 0 0 1vmin rgba(255, 255, 255, 0.25);
+  opacity: 0.96;
+}
+
+.bibble-garden-stage .tulip__stem-leaf--left {
+  bottom: 28%;
+  right: 30%;
+  width: 7.2vmin;
+  height: 22vmin;
+  border-radius: 4% 96% 0% 88% / 4% 88% 0% 96%;
+  transform-origin: 100% 100%;
+  transform: rotate(-16deg);
+  animation: bgUnfurlLeafLeft 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    bgLeafBreatheLeft 4.5s ease-in-out 3s infinite alternate;
+  animation-delay: calc(var(--delay, 0s) + 0.85s),
+    calc(var(--delay, 0s) + 2.5s);
+}
+
+.bibble-garden-stage .tulip__stem-leaf--right {
+  bottom: 38%;
+  left: 30%;
+  width: 6.8vmin;
+  height: 20vmin;
+  border-radius: 96% 4% 88% 0% / 88% 4% 96% 0%;
+  transform-origin: 0% 100%;
+  transform: rotate(16deg);
+  animation: bgUnfurlLeafRight 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    bgLeafBreatheRight 4.8s ease-in-out 3s infinite alternate;
+  animation-delay: calc(var(--delay, 0s) + 1.0s),
+    calc(var(--delay, 0s) + 2.6s);
+}
+
+.bibble-garden-stage .tulip__stem-leaf--base-left {
+  bottom: 2%;
+  right: 25%;
+  width: 8.2vmin;
+  height: 29vmin;
+  border-radius: 4% 96% 0% 90% / 4% 86% 0% 96%;
+  transform-origin: 100% 100%;
+  transform: rotate(-24deg);
+  opacity: 0.9;
+  animation: bgUnfurlBaseLeafLeft 1.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 0.55s);
+}
+
+.bibble-garden-stage .tulip__stem-leaf--base-right {
+  bottom: 4%;
+  left: 25%;
+  width: 8vmin;
+  height: 27vmin;
+  border-radius: 96% 4% 90% 0% / 86% 4% 96% 0%;
+  transform-origin: 0% 100%;
+  transform: rotate(24deg);
+  opacity: 0.9;
+  animation: bgUnfurlBaseLeafRight 1.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 0.65s);
+}
+
+/* =========================================
+   STAGE 3 & 4: TULIP BUD -> FINAL BLOOM
+   ========================================= */
+.bibble-garden-stage .tulip__head-wrap {
+  position: relative;
+  margin-bottom: -1vmin;
+  z-index: 5;
+  transform-origin: bottom center;
+  animation: bgBudAppear 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 1.15s);
+}
+
+.bibble-garden-stage .tulip__head {
+  position: relative;
+  width: 15vmin;
+  height: 17vmin;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transform-origin: bottom center;
+  animation: bgHeadBreathe 4.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--delay, 0s) + 4.4s);
+}
+
+.bibble-garden-stage .tulip__calyx {
+  position: absolute;
+  bottom: -0.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3.6vmin;
+  height: 2.2vmin;
+  background: linear-gradient(to top, var(--stem-mid), var(--stem-top));
+  border-radius: 20% 20% 50% 50% / 20% 20% 80% 80%;
+  box-shadow: 0 0 1.2vmin var(--leaf-glow);
+  z-index: 6;
+}
+
+.bibble-garden-stage .tulip__bloom-halo {
+  position: absolute;
+  bottom: 4vmin;
+  left: 50%;
+  width: 12vmin;
+  height: 12vmin;
+  border-radius: 50%;
+  border: 0.35vmin solid var(--sparkle-color);
+  box-shadow: 0 0 3vmin var(--core-glow), inset 0 0 2vmin var(--core-glow);
+  transform: translateX(-50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  animation: bgBloomHaloWave 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--delay, 0s) + 2.65s);
+}
+
+.bibble-garden-stage .tulip__core-glow {
+  position: absolute;
+  bottom: 3vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14vmin;
+  height: 14vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow) 0%,
+    var(--core-glow-secondary) 55%,
+    transparent 76%
+  );
+  filter: blur(2vmin);
+  z-index: 1;
+  animation: bgRevealCoreGlow 1.8s ease-out backwards,
+    bgPulseGlow 3.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--delay, 0s) + 2.6s),
+    calc(var(--delay, 0s) + 4.4s);
+}
+
+.bibble-garden-stage .tulip__stamen-group {
+  position: absolute;
+  bottom: 2.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6vmin;
+  height: 11vmin;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 2;
+  transform-origin: bottom center;
+  animation: bgRevealStamens 1.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.75s);
+}
+
+.bibble-garden-stage .tulip__stamen {
+  position: absolute;
+  bottom: 0;
+  width: 0.35vmin;
+  height: 9.5vmin;
+  background: linear-gradient(
+    to top,
+    var(--petal-inner-base),
+    var(--stamen-glow),
+    var(--stamen-tip)
+  );
+  border-radius: 1vmin;
+  transform-origin: bottom center;
+}
+
+.bibble-garden-stage .tulip__stamen::after {
+  content: "";
+  position: absolute;
+  top: -0.6vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1vmin;
+  height: 1.6vmin;
+  border-radius: 50%;
+  background: var(--stamen-tip);
+  box-shadow: 0 0 1.2vmin var(--stamen-tip), 0 0 2.2vmin var(--stamen-glow);
+}
+
+.bibble-garden-stage .tulip__stamen--left {
+  transform: rotate(-14deg);
+  height: 8.8vmin;
+}
+.bibble-garden-stage .tulip__stamen--center {
+  transform: rotate(0deg);
+  height: 9.8vmin;
+}
+.bibble-garden-stage .tulip__stamen--right {
+  transform: rotate(14deg);
+  height: 8.8vmin;
+}
+
+.bibble-garden-stage .tulip__petal {
+  position: absolute;
+  bottom: 0;
+  transform-origin: bottom center;
+  transition: background 0.6s ease, box-shadow 0.6s ease;
+  overflow: hidden;
+}
+
+.bibble-garden-stage .tulip__petal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 8%,
+    transparent 16%
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.bibble-garden-stage .tulip__petal--inner {
+  width: 7.4vmin;
+  height: 15.8vmin;
+  border-radius: 50% 50% 42% 42% / 70% 70% 30% 30%;
+  background: linear-gradient(
+    to top,
+    var(--petal-inner-base) 0%,
+    var(--petal-inner-mid) 58%,
+    var(--petal-inner-top) 100%
+  );
+  box-shadow: 0 0 2.5vmin var(--core-glow-secondary),
+    inset 0 0.7vmin 1.2vmin var(--petal-rim-light);
+  z-index: 2;
+  transform: translateY(-0.5vmin) scaleX(1.04) scaleY(1.02);
+  animation: bgBloomInnerCenter 1.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.65s);
+}
+
+.bibble-garden-stage .tulip__petal--back-left {
+  width: 7vmin;
+  height: 15vmin;
+  left: 1.6vmin;
+  border-radius: 68% 32% 35% 65% / 65% 55% 45% 35%;
+  background: linear-gradient(
+    to top,
+    var(--petal-inner-base) 5%,
+    var(--petal-inner-mid) 60%,
+    var(--petal-top) 100%
+  );
+  box-shadow: inset 0 0.5vmin 1vmin var(--petal-rim-light);
+  transform: rotate(-32deg) translateX(-0.6vmin) translateY(-0.4vmin);
+  z-index: 1;
+  opacity: 0.94;
+  animation: bgBloomBackLeft 2.0s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.75s);
+}
+
+.bibble-garden-stage .tulip__petal--back-right {
+  width: 7vmin;
+  height: 15vmin;
+  right: 1.6vmin;
+  border-radius: 32% 68% 65% 35% / 55% 65% 35% 45%;
+  background: linear-gradient(
+    to top,
+    var(--petal-inner-base) 5%,
+    var(--petal-inner-mid) 60%,
+    var(--petal-top) 100%
+  );
+  box-shadow: inset 0 0.5vmin 1vmin var(--petal-rim-light);
+  transform: rotate(32deg) translateX(0.6vmin) translateY(-0.4vmin);
+  z-index: 1;
+  opacity: 0.94;
+  animation: bgBloomBackRight 2.0s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.75s);
+}
+
+.bibble-garden-stage .tulip__petal--left {
+  width: 7.8vmin;
+  height: 14.8vmin;
+  left: 1.2vmin;
+  border-radius: 75% 28% 35% 65% / 68% 45% 55% 38%;
+  background: linear-gradient(
+    160deg,
+    var(--petal-top) 0%,
+    var(--petal-mid-1) 36%,
+    var(--petal-mid-2) 72%,
+    var(--petal-base) 100%
+  );
+  box-shadow: -0.4vmin 0 2.4vmin var(--core-glow),
+    inset 0.35vmin 0.6vmin 1.2vmin var(--petal-rim-light);
+  transform: rotate(-25deg) translateX(-0.5vmin);
+  z-index: 3;
+  animation: bgBloomFrontLeft 2.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.6s);
+}
+
+.bibble-garden-stage .tulip__petal--right {
+  width: 7.8vmin;
+  height: 14.8vmin;
+  right: 1.2vmin;
+  border-radius: 28% 75% 65% 35% / 45% 68% 38% 55%;
+  background: linear-gradient(
+    200deg,
+    var(--petal-top) 0%,
+    var(--petal-mid-1) 36%,
+    var(--petal-mid-2) 72%,
+    var(--petal-base) 100%
+  );
+  box-shadow: 0.4vmin 0 2.4vmin var(--core-glow),
+    inset -0.35vmin 0.6vmin 1.2vmin var(--petal-rim-light);
+  transform: rotate(25deg) translateX(0.5vmin);
+  z-index: 3;
+  animation: bgBloomFrontRight 2.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.6s);
+}
+
+.bibble-garden-stage .tulip__petal--center {
+  width: 8vmin;
+  height: 13.8vmin;
+  border-radius: 48% 48% 46% 46% / 64% 64% 38% 38%;
+  background: linear-gradient(
+    to top,
+    var(--petal-base) 0%,
+    var(--petal-mid-2) 32%,
+    var(--petal-mid-1) 70%,
+    var(--petal-top) 100%
+  );
+  box-shadow: 0 0.5vmin 2.8vmin rgba(0, 0, 0, 0.35),
+    0 0 2.5vmin var(--core-glow),
+    inset 0 0.8vmin 1.5vmin var(--petal-rim-light);
+  transform: scaleX(1.05) scaleY(0.96);
+  z-index: 4;
+  animation: bgBloomCenterCup 2.0s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.65s);
+}
+
+/* =========================================
+   RISING FAIRY SPARKLES FROM BLOOMED TULIPS
+   ========================================= */
+.bibble-garden-stage .tulip__sparkles {
+  position: absolute;
+  bottom: 9vmin;
+  left: 50%;
+  width: 11vmin;
+  height: 11vmin;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 7;
+}
+
+.bibble-garden-stage .tulip__sparkles span {
+  position: absolute;
+  bottom: 0;
+  left: calc(8% + (var(--i) * 11%));
+  width: 0.95vmin;
+  height: 0.95vmin;
+  border-radius: 50%;
+  background: var(--sparkle-color);
+  box-shadow: 0 0 1vmin var(--sparkle-color),
+    0 0 2.2vmin var(--sparkle-shadow),
+    0 0 3.5vmin var(--core-glow-secondary);
+  opacity: 0;
+  animation: bgSparkleRise 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--delay, 0s) + 2.8s + (var(--i) * 0.35s));
+}
+
+/* =========================================
+   SHORT BASE GRASS TUFTS
+   ========================================= */
+.bibble-garden-stage .foliage {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60vmin;
+  height: 30vmin;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.bibble-garden-stage .grass-blade {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1.4vmin;
+  transform-origin: bottom center;
+  background: linear-gradient(
+    to top,
+    var(--leaf-dark) 0%,
+    var(--leaf-mid) 65%,
+    var(--leaf-light) 100%
+  );
+  border-radius: 100% 0 0 0 / 100% 0 0 0;
+  filter: drop-shadow(0 0 0.8vmin var(--leaf-glow));
+  animation: bgGrowFoliage 1.6s ease-out 0.3s backwards;
+}
+
+.bibble-garden-stage .grass-blade--1 {
+  height: 17vmin;
+  margin-left: -22vmin;
+  transform: rotate(-28deg);
+}
+.bibble-garden-stage .grass-blade--2 {
+  height: 14vmin;
+  margin-left: -13vmin;
+  transform: rotate(-16deg);
+}
+.bibble-garden-stage .grass-blade--3 {
+  height: 18vmin;
+  margin-left: -3vmin;
+  transform: rotate(-6deg);
+}
+.bibble-garden-stage .grass-blade--4 {
+  height: 15vmin;
+  margin-left: 3vmin;
+  transform: rotate(7deg);
+}
+.bibble-garden-stage .grass-blade--5 {
+  height: 16vmin;
+  margin-left: 13vmin;
+  transform: rotate(17deg);
+}
+.bibble-garden-stage .grass-blade--6 {
+  height: 14vmin;
+  margin-left: 22vmin;
+  transform: rotate(27deg);
+}
+
+/* =========================================
+   SCOPED KEYFRAME ANIMATIONS
+   ========================================= */
+@keyframes bgGrowStem {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bgUnfurlLeafLeft {
+  0% {
+    transform: rotate(2deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-16deg) scale(1);
+    opacity: 0.96;
+  }
+}
+
+@keyframes bgUnfurlLeafRight {
+  0% {
+    transform: rotate(-2deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(16deg) scale(1);
+    opacity: 0.96;
+  }
+}
+
+@keyframes bgUnfurlBaseLeafLeft {
+  0% {
+    transform: rotate(0deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-24deg) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes bgUnfurlBaseLeafRight {
+  0% {
+    transform: rotate(0deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(24deg) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes bgLeafBreatheLeft {
+  0% {
+    transform: rotate(-16deg);
+  }
+  100% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes bgLeafBreatheRight {
+  0% {
+    transform: rotate(16deg);
+  }
+  100% {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes bgBudAppear {
+  0% {
+    transform: scale(0) translateY(5vmin);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes bgBloomFrontLeft {
+  0% {
+    transform: rotate(15deg) translateX(1.3vmin) scaleX(0.75) scaleY(0.92);
+  }
+  65% {
+    transform: rotate(-28deg) translateX(-0.6vmin) scaleX(1.03) scaleY(1.02);
+  }
+  100% {
+    transform: rotate(-25deg) translateX(-0.5vmin) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes bgBloomFrontRight {
+  0% {
+    transform: rotate(-15deg) translateX(-1.3vmin) scaleX(0.75) scaleY(0.92);
+  }
+  65% {
+    transform: rotate(28deg) translateX(0.6vmin) scaleX(1.03) scaleY(1.02);
+  }
+  100% {
+    transform: rotate(25deg) translateX(0.5vmin) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes bgBloomBackLeft {
+  0% {
+    transform: rotate(10deg) translateX(1.2vmin) scale(0.72);
+    opacity: 0.4;
+  }
+  70% {
+    transform: rotate(-35deg) translateX(-0.7vmin) translateY(-0.5vmin)
+      scale(1.02);
+    opacity: 0.96;
+  }
+  100% {
+    transform: rotate(-32deg) translateX(-0.6vmin) translateY(-0.4vmin) scale(1);
+    opacity: 0.94;
+  }
+}
+
+@keyframes bgBloomBackRight {
+  0% {
+    transform: rotate(-10deg) translateX(-1.2vmin) scale(0.72);
+    opacity: 0.4;
+  }
+  70% {
+    transform: rotate(35deg) translateX(0.7vmin) translateY(-0.5vmin)
+      scale(1.02);
+    opacity: 0.96;
+  }
+  100% {
+    transform: rotate(32deg) translateX(0.6vmin) translateY(-0.4vmin) scale(1);
+    opacity: 0.94;
+  }
+}
+
+@keyframes bgBloomCenterCup {
+  0% {
+    transform: scaleX(0.74) scaleY(0.95);
+  }
+  65% {
+    transform: scaleX(1.08) scaleY(0.95);
+  }
+  100% {
+    transform: scaleX(1.05) scaleY(0.96);
+  }
+}
+
+@keyframes bgBloomInnerCenter {
+  0% {
+    transform: translateY(0.4vmin) scaleX(0.68) scaleY(0.85);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-0.5vmin) scaleX(1.04) scaleY(1.02);
+    opacity: 1;
+  }
+}
+
+@keyframes bgRevealStamens {
+  0% {
+    transform: translateX(-50%) scaleY(0.3) scaleX(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bgRevealCoreGlow {
+  0% {
+    transform: translateX(-50%) scale(0.2);
+    opacity: 0;
+  }
+  60% {
+    transform: translateX(-50%) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes bgBloomHaloWave {
+  0% {
+    transform: translateX(-50%) scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(-50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes bgGrowFoliage {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes bgTulipSway {
+  0% {
+    transform: translateX(-50%) rotate(calc(var(--tilt, 0deg) - 2.2deg))
+      scale(var(--scale, 1));
+  }
+  100% {
+    transform: translateX(-50%) rotate(calc(var(--tilt, 0deg) + 2.2deg))
+      scale(var(--scale, 1));
+  }
+}
+
+@keyframes bgHeadBreathe {
+  0% {
+    transform: scaleX(0.97) scaleY(1.02);
+  }
+  100% {
+    transform: scaleX(1.04) scaleY(0.98);
+  }
+}
+
+@keyframes bgPulseGlow {
+  0% {
+    opacity: 0.65;
+    transform: translateX(-50%) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+}
+
+@keyframes bgSparkleRise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.3);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-22vmin)
+      translateX(calc((var(--i) - 4) * 1.8vmin))
+      scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes bgAuroraDrift {
+  0% {
+    transform: translate(-4%, -3%) scale(0.96);
+  }
+  100% {
+    transform: translate(4%, 3%) scale(1.06);
+  }
+}

@@ -128,32 +128,32 @@ export const SnapsGallery: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-28">
+    <div className="min-h-screen max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-28 text-[#f3e8ff]">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <div className="inline-flex items-center space-x-1.5 text-hotpink-500 bg-hotpink-50 border border-hotpink-100 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-2 shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-turquoise-500" />
+        <div className="inline-flex items-center space-x-1.5 text-[#60efff] bg-[#341669]/65 border border-[#60efff]/30 text-xs font-semibold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2 shadow-[0_0_16px_rgba(107,91,255,0.25)]">
+          <Sparkles className="w-3.5 h-3.5 text-[#60efff]" />
           <span>Keepsake Film Archive</span>
         </div>
-        <h2 className="font-serif text-3xl sm:text-5xl font-bold text-deeppurple-950 mb-2">
+        <h2 className="font-serif text-3xl sm:text-5xl font-bold bg-gradient-to-r from-[#d8f6ff] via-[#f3e8ff] to-[#c084fc] bg-clip-text text-transparent mb-2">
           Captured Snaps
         </h2>
-        <p className="font-cormorant italic text-stone-600 text-lg sm:text-xl">
+        <p className="font-cormorant italic text-[#bae6fd]/80 text-lg sm:text-xl">
           Every snapshot tells the quiet, beautiful truth of our days together.
         </p>
       </div>
 
       {/* Control bar: Count, Sort, and Emoji Filter */}
       {snaps.length > 0 && (
-        <div className="bg-white rounded-3xl p-3 sm:p-4 border border-lavender-200/90 shadow-sm mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-[#0b112c]/80 backdrop-blur-xl rounded-3xl p-3 sm:p-4 border border-[#60efff]/20 shadow-[0_14px_36px_rgba(2,3,10,0.55)] mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center space-x-2">
-            <span className="text-xs font-semibold text-deeppurple-900">
+            <span className="text-xs font-semibold text-[#d8f6ff]">
               {snaps.length} {snaps.length === 1 ? 'Snapshot' : 'Snapshots'} saved in Database
             </span>
-            <span className="text-lavender-300">•</span>
+            <span className="text-[#6b5bff]">•</span>
             <button
               onClick={() => setActiveTab('camera')}
-              className="text-xs text-turquoise-600 hover:text-turquoise-700 font-medium flex items-center space-x-1"
+              className="text-xs text-[#60efff] hover:text-white font-medium flex items-center space-x-1"
             >
               <Camera className="w-3.5 h-3.5" />
               <span>Take New Snap</span>
@@ -168,8 +168,8 @@ export const SnapsGallery: React.FC = () => {
                   onClick={() => setSelectedEmojiFilter('all')}
                   className={`text-xs px-2.5 py-1 rounded-full ${
                     selectedEmojiFilter === 'all'
-                      ? 'bg-turquoise-500 text-white'
-                      : 'bg-lavender-50 text-deeppurple-700'
+                      ? 'bg-gradient-to-r from-[#59c3ff] to-[#6b5bff] text-white'
+                      : 'bg-[#131b3f] text-[#d8f6ff]/80'
                   }`}
                 >
                   All
@@ -180,8 +180,8 @@ export const SnapsGallery: React.FC = () => {
                     onClick={() => setSelectedEmojiFilter(emoji)}
                     className={`text-xs px-2 py-1 rounded-full ${
                       selectedEmojiFilter === emoji
-                        ? 'bg-lavender-100 ring-1 ring-turquoise-400'
-                        : 'bg-stone-50'
+                        ? 'bg-[#341669] ring-1 ring-[#60efff]'
+                        : 'bg-[#131b3f]/70'
                     }`}
                   >
                     {emoji}
@@ -194,7 +194,7 @@ export const SnapsGallery: React.FC = () => {
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest')}
-              className="text-xs bg-lavender-50/60 border border-lavender-200 rounded-lg px-2.5 py-1.5 text-deeppurple-900 focus:outline-none focus:border-turquoise-400"
+              className="text-xs bg-[#060919]/85 border border-[#60efff]/30 rounded-lg px-2.5 py-1.5 text-[#d8f6ff] focus:outline-none focus:border-[#60efff]"
             >
               <option value="newest">Newest First</option>
               <option value="oldest">Oldest First</option>
@@ -219,7 +219,7 @@ export const SnapsGallery: React.FC = () => {
                 <div>
                   <div
                     onClick={() => openLightbox([snap.imageData], 0, 'Captured Snap', snap.caption)}
-                    className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-deeppurple-950 shadow-inner cursor-pointer group"
+                    className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#02030a] shadow-inner cursor-pointer group border border-[#60efff]/20"
                   >
                     <img
                       src={snap.imageData}
@@ -229,20 +229,20 @@ export const SnapsGallery: React.FC = () => {
                     />
 
                     {/* Vintage film date stamp */}
-                    <div className="absolute bottom-2.5 right-2.5 text-turquoise-300 font-mono text-[11px] tracking-wider drop-shadow opacity-90 select-none">
+                    <div className="absolute bottom-2.5 right-2.5 text-[#60efff] font-mono text-[11px] tracking-wider drop-shadow opacity-90 select-none">
                       '26 11 15
                     </div>
 
                     {/* View Fullscreen Overlay Button */}
-                    <div className="absolute inset-0 bg-deeppurple-950/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="p-2 rounded-full bg-white/90 text-deeppurple-950 shadow">
+                    <div className="absolute inset-0 bg-[#060919]/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <span className="p-2 rounded-full bg-[#0b112c]/90 text-[#60efff] border border-[#60efff]/40 shadow">
                         <Maximize2 className="w-4 h-4" />
                       </span>
                     </div>
 
                     {/* Mood emoji pill */}
                     {snap.moodEmoji && (
-                      <div className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center text-xs shadow-xs border border-lavender-100">
+                      <div className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-[#060919]/85 backdrop-blur-xs flex items-center justify-center text-xs shadow-xs border border-[#60efff]/30">
                         {snap.moodEmoji}
                       </div>
                     )}
@@ -250,15 +250,15 @@ export const SnapsGallery: React.FC = () => {
 
                   {/* Handwritten Polaroid Caption */}
                   <div className="mt-4 px-1 min-h-[50px] flex items-center">
-                    <p className="font-handwriting text-2xl sm:text-2xl text-deeppurple-950 leading-snug tracking-wide">
+                    <p className="font-handwriting text-2xl sm:text-2xl text-[#d8f6ff] leading-snug tracking-wide">
                       {snap.caption}
                     </p>
                   </div>
                 </div>
 
                 {/* Bottom Card Footer: Timestamp & Actions */}
-                <div className="mt-4 pt-3 border-t border-lavender-100 flex items-center justify-between text-xs text-lavender-500">
-                  <span className="font-sans text-[11px] text-lavender-600">
+                <div className="mt-4 pt-3 border-t border-[#6b5bff]/25 flex items-center justify-between text-xs text-[#c084fc]">
+                  <span className="font-sans text-[11px] text-[#a5b4fc]">
                     {snap.timestamp}
                   </span>
 
@@ -267,10 +267,10 @@ export const SnapsGallery: React.FC = () => {
                     <button
                       onClick={() => handleCopyCaption(snap.id, snap.caption)}
                       title="Copy Caption"
-                      className="p-1.5 rounded-lg text-lavender-400 hover:text-deeppurple-800 hover:bg-lavender-50 transition-colors"
+                      className="p-1.5 rounded-lg text-[#a5b4fc] hover:text-[#60efff] hover:bg-white/10 transition-colors"
                     >
                       {isCopied ? (
-                        <Check className="w-3.5 h-3.5 text-turquoise-600" />
+                        <Check className="w-3.5 h-3.5 text-[#5eead4]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -280,7 +280,7 @@ export const SnapsGallery: React.FC = () => {
                     <button
                       onClick={() => handleDownloadPolaroid(snap)}
                       title="Download Polaroid Keepsake Card"
-                      className="p-1.5 rounded-lg text-lavender-400 hover:text-turquoise-600 hover:bg-turquoise-50 transition-colors"
+                      className="p-1.5 rounded-lg text-[#a5b4fc] hover:text-[#60efff] hover:bg-white/10 transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
                     </button>
@@ -291,7 +291,7 @@ export const SnapsGallery: React.FC = () => {
                         deleteSnap(snap.id);
                       }}
                       title="Move Snap to Trash (Soft Delete)"
-                      className="p-1.5 rounded-lg text-lavender-400 hover:text-hotpink-600 hover:bg-blush-50 transition-colors"
+                      className="p-1.5 rounded-lg text-[#a5b4fc] hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -303,19 +303,19 @@ export const SnapsGallery: React.FC = () => {
         </div>
       ) : (
         /* Empty State */
-        <div className="text-center py-20 px-4 bg-white rounded-3xl border border-lavender-200/90 max-w-md mx-auto shadow-sm">
-          <div className="w-16 h-16 rounded-full bg-lavender-50 text-turquoise-500 flex items-center justify-center mx-auto mb-4 ring-8 ring-lavender-50/50">
+        <div className="text-center py-20 px-4 bg-[#0b112c]/80 backdrop-blur-xl rounded-3xl border border-[#60efff]/25 max-w-md mx-auto shadow-[0_16px_40px_rgba(2,3,10,0.6)]">
+          <div className="w-16 h-16 rounded-full bg-[#341669]/70 text-[#60efff] border border-[#60efff]/30 flex items-center justify-center mx-auto mb-4">
             <Camera className="w-8 h-8" />
           </div>
-          <h3 className="font-serif text-2xl font-bold text-deeppurple-950 mb-2">
+          <h3 className="font-serif text-2xl font-bold text-[#d8f6ff] mb-2">
             No photos taken yet!
           </h3>
-          <p className="text-stone-600 text-sm mb-6 max-w-xs mx-auto leading-relaxed">
+          <p className="text-[#d8b4fe]/80 text-sm mb-6 max-w-xs mx-auto leading-relaxed">
             Go to the Camera to snap our first moment together and write a sweet memory note 📸
           </p>
           <button
             onClick={() => setActiveTab('camera')}
-            className="px-6 py-3 rounded-full bg-gradient-to-r from-turquoise-500 via-sky-500 to-hotpink-500 text-white font-semibold text-sm shadow-md shadow-turquoise-500/25 hover:shadow-lg transition-all inline-flex items-center space-x-2"
+            className="px-6 py-3 rounded-full bg-gradient-to-r from-[#59c3ff] via-[#6b5bff] to-[#a855f7] text-white font-semibold text-sm shadow-[0_0_20px_rgba(89,195,255,0.35)] hover:shadow-lg transition-all inline-flex items-center space-x-2"
           >
             <Camera className="w-4 h-4" />
             <span>Open Camera Booth</span>

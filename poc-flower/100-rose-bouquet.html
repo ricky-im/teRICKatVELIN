@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Blooming Rose Bouquet — Website Hero Asset</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="not-loaded" data-flower="100-rose-bouquet">
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div class="night-sky" aria-hidden="true">
+    <div class="aurora aurora--1"></div>
+    <div class="aurora aurora--2"></div>
+    <div class="moon-glow"></div>
+  </div>
+  <header class="flower-header" aria-live="polite">
+    <h1 class="flower-header__title" id="flower-title">100 Blooming Rose Bouquet</h1>
+    <p class="flower-header__subtitle" id="flower-subtitle">Velvet Crimson, Ruby &amp; Blush Grand Dome Website Hero Asset</p>
+  </header>
+  <main class="garden" id="garden">
+    <div class="ground-mist"></div>
+    <div class="flowers" id="flowers"></div>
+  </main>
+  <aside class="controls" aria-label="Flower Asset Switcher">
+    <div class="controls__group" role="tablist">
+      <button class="chip" data-flower-btn="bibble-tulip"><span class="chip__dot chip__dot--bibble"></span><span>Bibble Tulip</span></button>
+      <button class="chip active" data-flower-btn="100-rose-bouquet"><span class="chip__dot chip__dot--rose"></span><span>100 Rose Bouquet</span></button>
+      <button class="chip" data-flower-btn="baby-breath"><span class="chip__dot chip__dot--gypso"></span><span>Baby's Breath</span></button>
+      <button class="chip" data-flower-btn="lily"><span class="chip__dot chip__dot--lily"></span><span>Lily</span></button>
+      <button class="chip" data-flower-btn="peony"><span class="chip__dot chip__dot--peony"></span><span>Peony</span></button>
+      <button class="chip" data-flower-btn="grid"><span class="chip__dot chip__dot--grid"></span><span>All 5 Grid</span></button>
+    </div>
+    <button class="replay-btn" id="replay-btn">&#x21bb; Replay</button>
+  </aside>
+  <script src="script.js"></script>
+</body>
+</html>

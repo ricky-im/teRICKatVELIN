@@ -1,0 +1,1111 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Default Theme: Bibble Tulip (Bioluminescent Blue & Purple) */
+  --bg-top: #02030a;
+  --bg-mid: #060919;
+  --bg-bottom: #0b112c;
+
+  /* Tulip Outer & Inner Petal Gradients (Blue + Violet/Purple) */
+  --petal-top: #d8f6ff;
+  --petal-mid-1: #59c3ff;
+  --petal-mid-2: #6b5bff;
+  --petal-base: #341669;
+  --petal-inner-top: #f3e8ff;
+  --petal-inner-mid: #a855f7;
+  --petal-inner-base: #2e1065;
+  --petal-rim-light: rgba(186, 248, 255, 0.8);
+  --core-glow: rgba(116, 212, 255, 0.9);
+  --core-glow-secondary: rgba(168, 85, 247, 0.75);
+  --stamen-tip: #fef08a;
+  --stamen-glow: #60efff;
+  --sparkle-color: #a5f3fc;
+  --sparkle-shadow: #818cf8;
+
+  /* Stems & Tulip Leaves (Teal-Emerald Bioluminescent Green) */
+  --stem-top: #5eead4;
+  --stem-mid: #14b8a6;
+  --stem-base: #064e3b;
+  --leaf-light: #5eead4;
+  --leaf-mid: #0d9488;
+  --leaf-dark: #064e3b;
+  --leaf-glow: rgba(45, 212, 191, 0.28);
+}
+
+/* Classic White Tulip Theme */
+body[data-theme="white"] {
+  --petal-top: #ffffff;
+  --petal-mid-1: #f1f5f9;
+  --petal-mid-2: #cbd5e1;
+  --petal-base: #64748b;
+  --petal-inner-top: #fef9c3;
+  --petal-inner-mid: #e2e8f0;
+  --petal-inner-base: #475569;
+  --petal-rim-light: rgba(255, 255, 255, 0.95);
+  --core-glow: rgba(254, 240, 138, 0.9);
+  --core-glow-secondary: rgba(226, 232, 240, 0.7);
+  --stamen-tip: #fde047;
+  --stamen-glow: #fef08a;
+  --sparkle-color: #fef08a;
+  --sparkle-shadow: #ffffff;
+}
+
+/* Soft Romantic Pink Tulip Theme */
+body[data-theme="pink"] {
+  --petal-top: #ffe4e6;
+  --petal-mid-1: #fb7185;
+  --petal-mid-2: #e11d48;
+  --petal-base: #881337;
+  --petal-inner-top: #fce7f3;
+  --petal-inner-mid: #f472b6;
+  --petal-inner-base: #831843;
+  --petal-rim-light: rgba(254, 205, 211, 0.88);
+  --core-glow: rgba(251, 113, 133, 0.9);
+  --core-glow-secondary: rgba(244, 114, 182, 0.75);
+  --stamen-tip: #fef08a;
+  --stamen-glow: #fb7185;
+  --sparkle-color: #fecdd3;
+  --sparkle-shadow: #fb7185;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-top);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Pause animations until JS removes .not-loaded */
+body.not-loaded * {
+  animation-play-state: paused !important;
+}
+
+/* Fullscreen Interactive Particle Canvas */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Night Sky Background & Soft Aurora */
+.night-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+      ellipse at 50% 25%,
+      var(--bg-mid) 0%,
+      var(--bg-top) 70%
+    ),
+    linear-gradient(to top, var(--bg-bottom) 0%, var(--bg-top) 100%);
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  pointer-events: none;
+  transition: background 0.8s ease;
+}
+
+.aurora--1 {
+  width: 65vw;
+  height: 45vh;
+  top: 8%;
+  left: 18%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow) 0%,
+    var(--core-glow-secondary) 55%,
+    transparent 80%
+  );
+  animation: auroraDrift 14s ease-in-out infinite alternate;
+}
+
+.aurora--2 {
+  width: 55vw;
+  height: 40vh;
+  bottom: 10%;
+  right: 15%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow-secondary) 0%,
+    rgba(20, 184, 166, 0.35) 60%,
+    transparent 80%
+  );
+  animation: auroraDrift 18s ease-in-out infinite alternate-reverse;
+}
+
+.moon-glow {
+  position: absolute;
+  top: -12vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 55vmin;
+  height: 55vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(186, 230, 253, 0.14) 0%,
+    rgba(139, 92, 246, 0.06) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Garden Stage */
+.garden {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  perspective: 1000px;
+}
+
+.ground-mist {
+  position: absolute;
+  bottom: -6vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 95vw;
+  height: 28vmin;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(45, 212, 191, 0.18) 0%,
+    rgba(107, 91, 255, 0.12) 45%,
+    transparent 75%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.flowers {
+  position: relative;
+  width: 100vmin;
+  height: 90vmin;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transform: translateY(2vmin);
+}
+
+/* =========================================
+   TULIP COMPONENT STRUCTURE
+   ========================================= */
+.tulip {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(var(--tilt, 0deg)) scale(var(--scale, 1));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  animation: tulipSway 5.5s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+
+.tulip--1 {
+  margin-left: -12vmin;
+  z-index: 9;
+}
+.tulip--2 {
+  margin-left: 0vmin;
+  z-index: 12;
+}
+.tulip--3 {
+  margin-left: 12vmin;
+  z-index: 9;
+}
+.tulip--4 {
+  margin-left: -22vmin;
+  z-index: 7;
+}
+.tulip--5 {
+  margin-left: 22vmin;
+  z-index: 7;
+}
+
+/* =========================================
+   STAGE 1 & 2: TULIP STEM & ATTACHED LEAVES
+   ========================================= */
+.tulip__stem {
+  position: relative;
+  width: 1.5vmin;
+  height: var(--stem-h, 48vmin);
+  background: linear-gradient(
+    to top,
+    var(--stem-base) 0%,
+    var(--stem-mid) 60%,
+    var(--stem-top) 100%
+  );
+  border-radius: 1vmin;
+  box-shadow: 0 0 2vmin var(--leaf-glow),
+    inset 0.25vmin 0 0.5vmin rgba(255, 255, 255, 0.35);
+  transform-origin: bottom center;
+  animation: growStem 1.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--delay, 0s);
+}
+
+/*
+ * Stem-Attached Tulip Leaves
+ * Anchored directly inside the stem axis (transform-origin at the stem corner
+ * with 0 radius at the attachment corner) so they never detach or float away.
+ */
+.tulip__stem-leaf {
+  position: absolute;
+  background: linear-gradient(
+    to top,
+    var(--leaf-dark) 0%,
+    var(--leaf-mid) 58%,
+    var(--leaf-light) 100%
+  );
+  box-shadow: 0 0 1.8vmin var(--leaf-glow),
+    inset 0 0 1vmin rgba(255, 255, 255, 0.25);
+  opacity: 0.96;
+}
+
+/* Upper-Mid Left Leaf — bottom-right corner anchored inside stem */
+.tulip__stem-leaf--left {
+  bottom: 28%;
+  right: 30%;
+  width: 7.2vmin;
+  height: 22vmin;
+  /* top-left is pointed tip (4%), bottom-right is stem clasp base (0%) */
+  border-radius: 4% 96% 0% 88% / 4% 88% 0% 96%;
+  transform-origin: 100% 100%;
+  transform: rotate(-16deg);
+  animation: unfurlLeafLeft 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    leafBreatheLeft 4.5s ease-in-out 3s infinite alternate;
+  animation-delay: calc(var(--delay, 0s) + 0.85s),
+    calc(var(--delay, 0s) + 2.5s);
+}
+
+/* Upper-Mid Right Leaf — bottom-left corner anchored inside stem */
+.tulip__stem-leaf--right {
+  bottom: 38%;
+  left: 30%;
+  width: 6.8vmin;
+  height: 20vmin;
+  /* top-right is pointed tip (4%), bottom-left is stem clasp base (0%) */
+  border-radius: 96% 4% 88% 0% / 88% 4% 96% 0%;
+  transform-origin: 0% 100%;
+  transform: rotate(16deg);
+  animation: unfurlLeafRight 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    leafBreatheRight 4.8s ease-in-out 3s infinite alternate;
+  animation-delay: calc(var(--delay, 0s) + 1.0s),
+    calc(var(--delay, 0s) + 2.6s);
+}
+
+/* Basal Left Leaf — Sweeping from the very base of the stem */
+.tulip__stem-leaf--base-left {
+  bottom: 2%;
+  right: 25%;
+  width: 8.2vmin;
+  height: 29vmin;
+  border-radius: 4% 96% 0% 90% / 4% 86% 0% 96%;
+  transform-origin: 100% 100%;
+  transform: rotate(-24deg);
+  opacity: 0.9;
+  animation: unfurlBaseLeafLeft 1.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 0.55s);
+}
+
+/* Basal Right Leaf — Sweeping from the very base of the stem */
+.tulip__stem-leaf--base-right {
+  bottom: 4%;
+  left: 25%;
+  width: 8vmin;
+  height: 27vmin;
+  border-radius: 96% 4% 90% 0% / 86% 4% 96% 0%;
+  transform-origin: 0% 100%;
+  transform: rotate(24deg);
+  opacity: 0.9;
+  animation: unfurlBaseLeafRight 1.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 0.65s);
+}
+
+/* =========================================
+   STAGE 3 & 4: TULIP BUD -> FINAL BLOOM
+   ========================================= */
+.tulip__head-wrap {
+  position: relative;
+  margin-bottom: -1vmin;
+  z-index: 5;
+  transform-origin: bottom center;
+  /* Stage 3: Closed bud emerges at top of stem as stem finishes growing */
+  animation: budAppear 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 1.15s);
+}
+
+.tulip__head {
+  position: relative;
+  width: 15vmin;
+  height: 17vmin;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transform-origin: bottom center;
+  animation: headBreathe 4.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--delay, 0s) + 4.4s);
+}
+
+/* Green Calyx / Receptacle Cup Connecting Stem to Flower Base */
+.tulip__calyx {
+  position: absolute;
+  bottom: -0.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3.6vmin;
+  height: 2.2vmin;
+  background: linear-gradient(to top, var(--stem-mid), var(--stem-top));
+  border-radius: 20% 20% 50% 50% / 20% 20% 80% 80%;
+  box-shadow: 0 0 1.2vmin var(--leaf-glow);
+  z-index: 6;
+}
+
+/* Expanding Magical Halo Ring Triggered at the Moment of Bloom */
+.tulip__bloom-halo {
+  position: absolute;
+  bottom: 4vmin;
+  left: 50%;
+  width: 12vmin;
+  height: 12vmin;
+  border-radius: 50%;
+  border: 0.35vmin solid var(--sparkle-color);
+  box-shadow: 0 0 3vmin var(--core-glow), inset 0 0 2vmin var(--core-glow);
+  transform: translateX(-50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  animation: bloomHaloWave 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--delay, 0s) + 2.65s);
+}
+
+/* Inner Bioluminescent Aura of the Tulip Cup (Revealed on Final Bloom) */
+.tulip__core-glow {
+  position: absolute;
+  bottom: 3vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14vmin;
+  height: 14vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow) 0%,
+    var(--core-glow-secondary) 55%,
+    transparent 76%
+  );
+  filter: blur(2vmin);
+  z-index: 1;
+  animation: revealCoreGlow 1.8s ease-out backwards,
+    pulseGlow 3.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--delay, 0s) + 2.6s),
+    calc(var(--delay, 0s) + 4.4s);
+}
+
+/* Glowing Stamens Inside the Tulip Cup (Revealed when petals open) */
+.tulip__stamen-group {
+  position: absolute;
+  bottom: 2.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6vmin;
+  height: 11vmin;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 2;
+  transform-origin: bottom center;
+  animation: revealStamens 1.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.75s);
+}
+
+.tulip__stamen {
+  position: absolute;
+  bottom: 0;
+  width: 0.35vmin;
+  height: 9.5vmin;
+  background: linear-gradient(
+    to top,
+    var(--petal-inner-base),
+    var(--stamen-glow),
+    var(--stamen-tip)
+  );
+  border-radius: 1vmin;
+  transform-origin: bottom center;
+}
+
+.tulip__stamen::after {
+  content: "";
+  position: absolute;
+  top: -0.6vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1vmin;
+  height: 1.6vmin;
+  border-radius: 50%;
+  background: var(--stamen-tip);
+  box-shadow: 0 0 1.2vmin var(--stamen-tip), 0 0 2.2vmin var(--stamen-glow);
+}
+
+.tulip__stamen--left {
+  transform: rotate(-14deg);
+  height: 8.8vmin;
+}
+.tulip__stamen--center {
+  transform: rotate(0deg);
+  height: 9.8vmin;
+}
+.tulip__stamen--right {
+  transform: rotate(14deg);
+  height: 8.8vmin;
+}
+
+/* Base Tulip Petal Geometry */
+.tulip__petal {
+  position: absolute;
+  bottom: 0;
+  transform-origin: bottom center;
+  transition: background 0.6s ease, box-shadow 0.6s ease;
+  overflow: hidden;
+}
+
+/* Subtle longitudinal petal ribs / sheen */
+.tulip__petal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 8%,
+    transparent 16%
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/*
+ * STAGE 4 (IN THE END): GRAND PETAL BLOOMING ANIMATIONS
+ * Every petal stays folded in a tight closed bud until calc(var(--delay) + 2.6s),
+ * then unfurls outward into a wide, luminous open tulip cup!
+ */
+
+/* Inner Center Petal */
+.tulip__petal--inner {
+  width: 7.4vmin;
+  height: 15.8vmin;
+  border-radius: 50% 50% 42% 42% / 70% 70% 30% 30%;
+  background: linear-gradient(
+    to top,
+    var(--petal-inner-base) 0%,
+    var(--petal-inner-mid) 58%,
+    var(--petal-inner-top) 100%
+  );
+  box-shadow: 0 0 2.5vmin var(--core-glow-secondary),
+    inset 0 0.7vmin 1.2vmin var(--petal-rim-light);
+  z-index: 2;
+  transform: translateY(-0.5vmin) scaleX(1.04) scaleY(1.02);
+  animation: bloomInnerCenter 1.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.65s);
+}
+
+/* Back-Left Inner Petal — flares wide to -32deg on bloom */
+.tulip__petal--back-left {
+  width: 7vmin;
+  height: 15vmin;
+  left: 1.6vmin;
+  border-radius: 68% 32% 35% 65% / 65% 55% 45% 35%;
+  background: linear-gradient(
+    to top,
+    var(--petal-inner-base) 5%,
+    var(--petal-inner-mid) 60%,
+    var(--petal-top) 100%
+  );
+  box-shadow: inset 0 0.5vmin 1vmin var(--petal-rim-light);
+  transform: rotate(-32deg) translateX(-0.6vmin) translateY(-0.4vmin);
+  z-index: 1;
+  opacity: 0.94;
+  animation: bloomBackLeft 2.0s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.75s);
+}
+
+/* Back-Right Inner Petal — flares wide to +32deg on bloom */
+.tulip__petal--back-right {
+  width: 7vmin;
+  height: 15vmin;
+  right: 1.6vmin;
+  border-radius: 32% 68% 65% 35% / 55% 65% 35% 45%;
+  background: linear-gradient(
+    to top,
+    var(--petal-inner-base) 5%,
+    var(--petal-inner-mid) 60%,
+    var(--petal-top) 100%
+  );
+  box-shadow: inset 0 0.5vmin 1vmin var(--petal-rim-light);
+  transform: rotate(32deg) translateX(0.6vmin) translateY(-0.4vmin);
+  z-index: 1;
+  opacity: 0.94;
+  animation: bloomBackRight 2.0s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.75s);
+}
+
+/* Front-Left Outer Cup Petal — starts folded inward (+15deg), blooms out to -25deg */
+.tulip__petal--left {
+  width: 7.8vmin;
+  height: 14.8vmin;
+  left: 1.2vmin;
+  border-radius: 75% 28% 35% 65% / 68% 45% 55% 38%;
+  background: linear-gradient(
+    160deg,
+    var(--petal-top) 0%,
+    var(--petal-mid-1) 36%,
+    var(--petal-mid-2) 72%,
+    var(--petal-base) 100%
+  );
+  box-shadow: -0.4vmin 0 2.4vmin var(--core-glow),
+    inset 0.35vmin 0.6vmin 1.2vmin var(--petal-rim-light);
+  transform: rotate(-25deg) translateX(-0.5vmin);
+  z-index: 3;
+  animation: bloomFrontLeft 2.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.6s);
+}
+
+/* Front-Right Outer Cup Petal — starts folded inward (-15deg), blooms out to +25deg */
+.tulip__petal--right {
+  width: 7.8vmin;
+  height: 14.8vmin;
+  right: 1.2vmin;
+  border-radius: 28% 75% 65% 35% / 45% 68% 38% 55%;
+  background: linear-gradient(
+    200deg,
+    var(--petal-top) 0%,
+    var(--petal-mid-1) 36%,
+    var(--petal-mid-2) 72%,
+    var(--petal-base) 100%
+  );
+  box-shadow: 0.4vmin 0 2.4vmin var(--core-glow),
+    inset -0.35vmin 0.6vmin 1.2vmin var(--petal-rim-light);
+  transform: rotate(25deg) translateX(0.5vmin);
+  z-index: 3;
+  animation: bloomFrontRight 2.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.6s);
+}
+
+/* Center Front Cup Petal — swells open to cradle the tulip cup */
+.tulip__petal--center {
+  width: 8vmin;
+  height: 13.8vmin;
+  border-radius: 48% 48% 46% 46% / 64% 64% 38% 38%;
+  background: linear-gradient(
+    to top,
+    var(--petal-base) 0%,
+    var(--petal-mid-2) 32%,
+    var(--petal-mid-1) 70%,
+    var(--petal-top) 100%
+  );
+  box-shadow: 0 0.5vmin 2.8vmin rgba(0, 0, 0, 0.35),
+    0 0 2.5vmin var(--core-glow),
+    inset 0 0.8vmin 1.5vmin var(--petal-rim-light);
+  transform: scaleX(1.05) scaleY(0.96);
+  z-index: 4;
+  animation: bloomCenterCup 2.0s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--delay, 0s) + 2.65s);
+}
+
+/* =========================================
+   RISING FAIRY SPARKLES FROM BLOOMED TULIPS
+   ========================================= */
+.tulip__sparkles {
+  position: absolute;
+  bottom: 9vmin;
+  left: 50%;
+  width: 11vmin;
+  height: 11vmin;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 7;
+}
+
+.tulip__sparkles span {
+  position: absolute;
+  bottom: 0;
+  left: calc(8% + (var(--i) * 11%));
+  width: 0.95vmin;
+  height: 0.95vmin;
+  border-radius: 50%;
+  background: var(--sparkle-color);
+  box-shadow: 0 0 1vmin var(--sparkle-color),
+    0 0 2.2vmin var(--sparkle-shadow),
+    0 0 3.5vmin var(--core-glow-secondary);
+  opacity: 0;
+  animation: sparkleRise 3.8s ease-in-out infinite;
+  /* Start rising right as the tulip blooms open at the end */
+  animation-delay: calc(var(--delay, 0s) + 2.8s + (var(--i) * 0.35s));
+}
+
+/* =========================================
+   SHORT BASE GRASS TUFTS
+   ========================================= */
+.foliage {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60vmin;
+  height: 30vmin;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.grass-blade {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1.4vmin;
+  transform-origin: bottom center;
+  background: linear-gradient(
+    to top,
+    var(--leaf-dark) 0%,
+    var(--leaf-mid) 65%,
+    var(--leaf-light) 100%
+  );
+  border-radius: 100% 0 0 0 / 100% 0 0 0;
+  filter: drop-shadow(0 0 0.8vmin var(--leaf-glow));
+  animation: growFoliage 1.6s ease-out 0.3s backwards;
+}
+
+.grass-blade--1 {
+  height: 17vmin;
+  margin-left: -22vmin;
+  transform: rotate(-28deg);
+}
+.grass-blade--2 {
+  height: 14vmin;
+  margin-left: -13vmin;
+  transform: rotate(-16deg);
+}
+.grass-blade--3 {
+  height: 18vmin;
+  margin-left: -3vmin;
+  transform: rotate(-6deg);
+}
+.grass-blade--4 {
+  height: 15vmin;
+  margin-left: 3vmin;
+  transform: rotate(7deg);
+}
+.grass-blade--5 {
+  height: 16vmin;
+  margin-left: 13vmin;
+  transform: rotate(17deg);
+}
+.grass-blade--6 {
+  height: 14vmin;
+  margin-left: 22vmin;
+  transform: rotate(27deg);
+}
+
+/* =========================================
+   FLOATING UI CONTROLS
+   ========================================= */
+.controls {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(8, 12, 30, 0.65);
+  border: 1px solid rgba(165, 243, 252, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+.controls__group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip,
+.replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 232, 240, 0.85);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip:hover,
+.replay-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.chip.active {
+  background: rgba(96, 165, 250, 0.22);
+  border-color: rgba(165, 243, 252, 0.5);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+}
+
+.chip__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.chip__dot--bibble {
+  background: linear-gradient(135deg, #60efff, #a855f7);
+  box-shadow: 0 0 6px #60efff;
+}
+
+.chip__dot--white {
+  background: linear-gradient(135deg, #ffffff, #cbd5e1);
+  box-shadow: 0 0 6px #ffffff;
+}
+
+.chip__dot--pink {
+  background: linear-gradient(135deg, #fecdd3, #e11d48);
+  box-shadow: 0 0 6px #fb7185;
+}
+
+.replay-btn {
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding-left: 14px;
+}
+
+/* =========================================
+   KEYFRAME ANIMATIONS
+   ========================================= */
+
+/* Stage 1: Stem grows upward */
+@keyframes growStem {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Stage 2: Leaves unfurl directly from their stem attachment point */
+@keyframes unfurlLeafLeft {
+  0% {
+    transform: rotate(2deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-16deg) scale(1);
+    opacity: 0.96;
+  }
+}
+
+@keyframes unfurlLeafRight {
+  0% {
+    transform: rotate(-2deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(16deg) scale(1);
+    opacity: 0.96;
+  }
+}
+
+@keyframes unfurlBaseLeafLeft {
+  0% {
+    transform: rotate(0deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-24deg) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes unfurlBaseLeafRight {
+  0% {
+    transform: rotate(0deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(24deg) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes leafBreatheLeft {
+  0% {
+    transform: rotate(-16deg);
+  }
+  100% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes leafBreatheRight {
+  0% {
+    transform: rotate(16deg);
+  }
+  100% {
+    transform: rotate(20deg);
+  }
+}
+
+/* Stage 3: Closed tulip bud appears at the tip of the stem */
+@keyframes budAppear {
+  0% {
+    transform: scale(0) translateY(5vmin);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/*
+ * Stage 4 (IN THE END): Closed Tulip Bud -> Full Open Bloom!
+ * Petals start tightly closed inward (0%) and peel open outward (100%).
+ */
+@keyframes bloomFrontLeft {
+  0% {
+    /* Tightly closed bud pose: angled inward toward the center tip */
+    transform: rotate(15deg) translateX(1.3vmin) scaleX(0.75) scaleY(0.92);
+  }
+  65% {
+    transform: rotate(-28deg) translateX(-0.6vmin) scaleX(1.03) scaleY(1.02);
+  }
+  100% {
+    transform: rotate(-25deg) translateX(-0.5vmin) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes bloomFrontRight {
+  0% {
+    /* Tightly closed bud pose: angled inward toward the center tip */
+    transform: rotate(-15deg) translateX(-1.3vmin) scaleX(0.75) scaleY(0.92);
+  }
+  65% {
+    transform: rotate(28deg) translateX(0.6vmin) scaleX(1.03) scaleY(1.02);
+  }
+  100% {
+    transform: rotate(25deg) translateX(0.5vmin) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes bloomBackLeft {
+  0% {
+    transform: rotate(10deg) translateX(1.2vmin) scale(0.72);
+    opacity: 0.4;
+  }
+  70% {
+    transform: rotate(-35deg) translateX(-0.7vmin) translateY(-0.5vmin)
+      scale(1.02);
+    opacity: 0.96;
+  }
+  100% {
+    transform: rotate(-32deg) translateX(-0.6vmin) translateY(-0.4vmin) scale(1);
+    opacity: 0.94;
+  }
+}
+
+@keyframes bloomBackRight {
+  0% {
+    transform: rotate(-10deg) translateX(-1.2vmin) scale(0.72);
+    opacity: 0.4;
+  }
+  70% {
+    transform: rotate(35deg) translateX(0.7vmin) translateY(-0.5vmin)
+      scale(1.02);
+    opacity: 0.96;
+  }
+  100% {
+    transform: rotate(32deg) translateX(0.6vmin) translateY(-0.4vmin) scale(1);
+    opacity: 0.94;
+  }
+}
+
+@keyframes bloomCenterCup {
+  0% {
+    transform: scaleX(0.74) scaleY(0.95);
+  }
+  65% {
+    transform: scaleX(1.08) scaleY(0.95);
+  }
+  100% {
+    transform: scaleX(1.05) scaleY(0.96);
+  }
+}
+
+@keyframes bloomInnerCenter {
+  0% {
+    transform: translateY(0.4vmin) scaleX(0.68) scaleY(0.85);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-0.5vmin) scaleX(1.04) scaleY(1.02);
+    opacity: 1;
+  }
+}
+
+@keyframes revealStamens {
+  0% {
+    transform: translateX(-50%) scaleY(0.3) scaleX(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes revealCoreGlow {
+  0% {
+    transform: translateX(-50%) scale(0.2);
+    opacity: 0;
+  }
+  60% {
+    transform: translateX(-50%) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes bloomHaloWave {
+  0% {
+    transform: translateX(-50%) scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(-50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes growFoliage {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes tulipSway {
+  0% {
+    transform: translateX(-50%) rotate(calc(var(--tilt, 0deg) - 2.2deg))
+      scale(var(--scale, 1));
+  }
+  100% {
+    transform: translateX(-50%) rotate(calc(var(--tilt, 0deg) + 2.2deg))
+      scale(var(--scale, 1));
+  }
+}
+
+@keyframes headBreathe {
+  0% {
+    transform: scaleX(0.97) scaleY(1.02);
+  }
+  100% {
+    transform: scaleX(1.04) scaleY(0.98);
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    opacity: 0.65;
+    transform: translateX(-50%) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+}
+
+@keyframes sparkleRise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.3);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-22vmin)
+      translateX(calc((var(--i) - 4) * 1.8vmin))
+      scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes auroraDrift {
+  0% {
+    transform: translate(-4%, -3%) scale(0.96);
+  }
+  100% {
+    transform: translate(4%, 3%) scale(1.06);
+  }
+}
+
+@media (max-width: 640px) {
+  .controls {
+    bottom: 12px;
+    padding: 6px 10px;
+    gap: 6px;
+    max-width: 95vw;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .chip,
+  .replay-btn {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+}

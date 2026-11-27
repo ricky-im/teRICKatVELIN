@@ -1,37 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, Heart, Sparkles, Camera, Search, Calendar, Star, Coffee } from 'lucide-react';
+import { ArrowDown, Heart, Camera, Search, Calendar, Star, Coffee, RotateCcw } from 'lucide-react';
 import { useKeepsake } from '../context/KeepsakeContext';
 import { MemoryCard } from '../components/MemoryCard';
-
-// Curated high-res Bibble flower wallpapers (viral dyed double bubble tulips: Turquoise/Blue, Purple, Pink, White)
-const BIBBLE_FLOWER_WALLPAPERS = [
-  {
-    id: 'bibble-tulip',
-    name: 'Bibble Double Tulip',
-    url: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?q=85&w=2560&auto=format&fit=crop',
-    description: 'Vibrant turquoise, purple, hot pink & white ruffled petals',
-  },
-  {
-    id: 'fairytopia-fluff',
-    name: 'Fairytopia Double Bloom',
-    url: 'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?q=85&w=2560&auto=format&fit=crop',
-    description: 'Fluffy multi-layered petals in fairy blue, lilac and blush pink',
-  },
-  {
-    id: 'pastel-peony',
-    name: 'Cyan & Violet Petals',
-    url: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=85&w=2560&auto=format&fit=crop',
-    description: 'Soft sky blue, magenta and white romantic blossoms',
-  },
-];
+import { BibbleTulipGarden } from '../components/BibbleTulipGarden';
 
 export const Home: React.FC = () => {
   const { memories, setActiveTab, relationshipStartDate } = useKeepsake();
   const [selectedTag, setSelectedTag] = useState<string>('All');
   const [momentFilter, setMomentFilter] = useState<'all' | 'big' | 'ordinary'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeWallpaperIdx, setActiveWallpaperIdx] = useState<number>(0);
+  const [replayKey, setReplayKey] = useState<number>(0);
 
   // Collect all unique tags
   const allTags = useMemo(() => {
@@ -82,185 +61,105 @@ export const Home: React.FC = () => {
     }
   }, [relationshipStartDate]);
 
-  const currentWallpaper = BIBBLE_FLOWER_WALLPAPERS[activeWallpaperIdx] || BIBBLE_FLOWER_WALLPAPERS[0];
-
   return (
-    <div className="min-h-screen pb-28">
-      {/* 1. HERO SECTION: FULL-SCREEN BIBBLE FLOWER BACKGROUND */}
-      <section className="relative min-h-[96vh] sm:min-h-screen w-full flex flex-col items-center justify-center text-center px-4 overflow-hidden">
-        {/* Full-Screen Bibble Flower Image */}
-        <div className="absolute inset-0 w-full h-full z-0 select-none overflow-hidden">
-          <img
-            src={currentWallpaper.url}
-            alt={currentWallpaper.name}
-            className="w-full h-full object-cover object-center scale-105 transform animate-pulse-subtle transition-all duration-1000"
-            loading="eager"
-          />
+    <div className="min-h-screen pb-28 text-[#f3e8ff]">
+      {/* 1. HERO SECTION: ANIMATED BLOOMING BIBBLE TULIP GARDEN (OPTIMIZED FOR IPHONE 12 & IPAD) */}
+      <section className="relative h-[calc(100dvh-4rem)] min-h-[560px] max-h-[980px] w-full flex flex-col items-center justify-end text-center px-4 pb-20 sm:pb-24 overflow-hidden">
+        {/* Full-Screen Animated Bibble Tulip Garden (Blue & Purple) */}
+        <BibbleTulipGarden replayKey={replayKey} />
 
-          {/* Signature Bibble Flower Absorption Dye Shader (Turquoise/Blue, Purple, Hot Pink & White) */}
-          <div className="absolute inset-0 bg-gradient-to-b from-deeppurple-950/85 via-deeppurple-900/60 to-deeppurple-950/90" />
-          <div
-            className="absolute inset-0 opacity-55 mix-blend-screen pointer-events-none"
-            style={{
-              backgroundImage: `
-                radial-gradient(circle at 18% 28%, rgba(45, 212, 191, 0.5) 0%, transparent 55%),
-                radial-gradient(circle at 82% 28%, rgba(168, 85, 247, 0.5) 0%, transparent 60%),
-                radial-gradient(circle at 50% 75%, rgba(244, 63, 94, 0.55) 0%, transparent 60%),
-                radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.3) 0%, transparent 45%)
-              `,
-            }}
-          />
-        </div>
-
-        {/* Wallpaper Switcher Pill (Top Right on Hero) */}
-        <div className="absolute top-20 right-4 sm:right-6 z-20 flex items-center space-x-1.5 bg-deeppurple-950/60 backdrop-blur-md border border-white/20 p-1.5 rounded-full shadow-lg">
-          {BIBBLE_FLOWER_WALLPAPERS.map((wp, idx) => (
-            <button
-              key={wp.id}
-              onClick={() => setActiveWallpaperIdx(idx)}
-              title={wp.description}
-              className={`text-[10px] sm:text-xs px-2.5 py-1 rounded-full font-medium transition-all ${
-                activeWallpaperIdx === idx
-                  ? 'bg-gradient-to-r from-turquoise-400 to-sky-400 text-deeppurple-950 font-bold shadow'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              🌸 {wp.name.split(' ')[0]}
-            </button>
-          ))}
-        </div>
-
-        {/* Centered Hero Content */}
+        {/* UNIFIED BOTTOM GARDEN DOCK: Stats + Actions anchored at the base of the stems */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: 'easeOut' }}
-          className="relative z-10 max-w-3xl mx-auto flex flex-col items-center text-white pt-10 sm:pt-0"
+          transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
+          className="relative z-10 w-full max-w-[360px] sm:max-w-lg mx-auto bg-[#0b112c]/75 backdrop-blur-xl rounded-3xl border border-[#60efff]/30 p-3.5 sm:p-5 shadow-[0_16px_40px_rgba(2,3,10,0.75),0_0_28px_rgba(107,91,255,0.22)] text-white"
         >
-          {/* Bibble Flower Palette Tag */}
-          <div className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md border border-white/25 px-4 py-1.5 rounded-full shadow-lg mb-4 text-turquoise-300">
-            <Sparkles className="w-4 h-4 text-turquoise-400 animate-spin-slow" />
-            <span className="text-xs sm:text-sm font-serif italic text-white tracking-wide">
-              Bibble Flower Sanctuary • For You
-            </span>
-            <Heart className="w-3.5 h-3.5 text-hotpink-400 fill-hotpink-400 animate-pulse" />
-          </div>
-
-          {/* Color swatch indicator confirming Turquoise / Blue, Purple, Pink, White */}
-          <div className="flex items-center space-x-2 mb-6 px-3 py-1 rounded-full bg-deeppurple-950/60 backdrop-blur-md border border-white/10 text-[11px] text-lavender-200">
-            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-turquoise-400 shadow-glow-turquoise" /> Turquoise</span>
-            <span>•</span>
-            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-lavender-400" /> Purple</span>
-            <span>•</span>
-            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-hotpink-400 shadow-glow-hotpink" /> Pink</span>
-            <span>•</span>
-            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-white shadow-xs" /> White</span>
-          </div>
-
-          {/* Grand Romantic Greeting Title */}
-          <h1 className="font-serif text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight leading-[1.08] mb-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
-            Our Love Story
-          </h1>
-
-          <p className="font-cormorant italic text-xl sm:text-3xl text-lavender-100 max-w-xl mx-auto leading-relaxed mb-8 drop-shadow font-normal">
-            From our grandest milestones to our sweetest ordinary moments, every second with you is magic.
-          </p>
-
-          {/* Glassmorphic White Counter Card (Turquoise, Hot Pink, Lavender accents) */}
-          <div className="bg-white/20 backdrop-blur-xl rounded-3xl border border-white/30 p-5 sm:p-6 shadow-2xl max-w-md w-full mb-8 text-white">
-            <div className="flex items-center justify-around text-center">
-              <div>
-                <span className="font-serif text-3xl sm:text-4xl font-bold text-turquoise-300 drop-shadow-sm">
-                  {daysTogether}
-                </span>
-                <p className="text-xs text-lavender-200 uppercase tracking-widest mt-1 font-medium">
-                  Days in Love
-                </p>
-              </div>
-              <div className="h-10 w-[1px] bg-white/25" />
-              <div>
-                <span className="font-serif text-3xl sm:text-4xl font-bold text-white drop-shadow-sm">
-                  {memories.length}
-                </span>
-                <p className="text-xs text-lavender-200 uppercase tracking-widest mt-1 font-medium">
-                  Moments
-                </p>
-              </div>
-              <div className="h-10 w-[1px] bg-white/25" />
-              <div>
-                <span className="font-serif text-3xl sm:text-4xl font-bold text-hotpink-300 drop-shadow-sm">
-                  ∞
-                </span>
-                <p className="text-xs text-lavender-200 uppercase tracking-widest mt-1 font-medium">
-                  Forever
-                </p>
-              </div>
+          {/* Stats Row: Days in Love • Moments • Forever */}
+          <div className="flex items-center justify-around text-center pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-[#60efff]/20">
+            <div>
+              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#60efff] drop-shadow-[0_0_12px_rgba(96,239,255,0.5)]">
+                {daysTogether}
+              </span>
+              <p className="text-[10px] sm:text-xs text-[#d8b4fe] uppercase tracking-widest mt-0.5 font-medium">
+                Days in Love
+              </p>
+            </div>
+            <div className="h-8 w-[1px] bg-gradient-to-b from-transparent via-[#60efff]/35 to-transparent" />
+            <div>
+              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#f3e8ff] drop-shadow-[0_0_12px_rgba(243,232,255,0.4)]">
+                {memories.length}
+              </span>
+              <p className="text-[10px] sm:text-xs text-[#d8b4fe] uppercase tracking-widest mt-0.5 font-medium">
+                Moments
+              </p>
+            </div>
+            <div className="h-8 w-[1px] bg-gradient-to-b from-transparent via-[#60efff]/35 to-transparent" />
+            <div>
+              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#c084fc] drop-shadow-[0_0_12px_rgba(168,85,247,0.55)]">
+                ∞
+              </span>
+              <p className="text-[10px] sm:text-xs text-[#d8b4fe] uppercase tracking-widest mt-0.5 font-medium">
+                Forever
+              </p>
             </div>
           </div>
 
-          {/* Call-to-Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-12">
+          {/* Primary Action Buttons Row */}
+          <div className="flex items-center justify-center gap-2 sm:gap-2.5 w-full">
             <button
               onClick={scrollToMemories}
-              className="px-7 py-3.5 rounded-full bg-gradient-to-r from-turquoise-400 via-sky-500 to-hotpink-500 text-white font-semibold shadow-lg shadow-turquoise-500/25 hover:shadow-xl hover:shadow-hotpink-500/35 hover:-translate-y-0.5 transition-all flex items-center space-x-2 text-sm sm:text-base"
+              className="flex-1 px-3.5 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-[#59c3ff] via-[#6b5bff] to-[#a855f7] text-white font-semibold shadow-[0_0_20px_rgba(89,195,255,0.35)] hover:shadow-[0_0_28px_rgba(168,85,247,0.55)] active:scale-95 transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm whitespace-nowrap"
             >
-              <span>Explore Memory Lane</span>
-              <ArrowDown className="w-4 h-4" />
+              <span>Memory Lane</span>
+              <ArrowDown className="w-3.5 h-3.5" />
             </button>
 
             <button
               onClick={() => setActiveTab('camera')}
-              className="px-7 py-3.5 rounded-full bg-white/95 hover:bg-white text-deeppurple-900 border border-white font-semibold shadow-md hover:shadow-lg transition-all flex items-center space-x-2 text-sm sm:text-base hover:-translate-y-0.5"
+              className="flex-1 px-3.5 sm:px-5 py-2.5 rounded-full bg-[#060919]/85 hover:bg-[#172252]/95 text-[#d8f6ff] border border-[#60efff]/40 font-semibold active:scale-95 transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm whitespace-nowrap"
             >
-              <Camera className="w-4 h-4 text-hotpink-500" />
-              <span>Snap Today's Moment</span>
+              <Camera className="w-3.5 h-3.5 text-[#60efff]" />
+              <span>Snap</span>
+            </button>
+
+            <button
+              onClick={() => setReplayKey((k) => k + 1)}
+              title="Replay Blooming Animation"
+              className="px-3 sm:px-4 py-2.5 rounded-full bg-[#060919]/80 hover:bg-[#341669]/80 text-[#60efff] hover:text-white border border-[#60efff]/30 font-medium active:scale-95 transition-all inline-flex items-center justify-center gap-1 text-xs sm:text-sm whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Replay</span>
             </button>
           </div>
-
-          {/* Smooth Scroll Down Indicator */}
-          <button
-            onClick={scrollToMemories}
-            className="group flex flex-col items-center text-xs uppercase tracking-widest text-lavender-200 hover:text-white transition-colors focus:outline-none"
-          >
-            <span className="font-serif italic text-xs mb-1.5 opacity-80">
-              Scroll to our moments
-            </span>
-            <motion.div
-              animate={{ y: [0, 8, 0] }}
-              transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-              className="p-2 rounded-full bg-white/20 border border-white/30 backdrop-blur-md shadow-xs"
-            >
-              <ArrowDown className="w-4 h-4 text-white group-hover:text-turquoise-300 transition-colors" />
-            </motion.div>
-          </button>
         </motion.div>
       </section>
 
-      {/* 2. MEMORY FRAME / LANE (ON SCROLL) */}
-      <section id="memory-lane-section" className="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
+      {/* 2. MEMORY FRAME / LANE (ON SCROLL — SEAMLESS NIGHT GARDEN PALETTE) */}
+      <section id="memory-lane-section" className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <div className="inline-flex items-center space-x-1.5 text-hotpink-500 text-xs font-semibold uppercase tracking-wider mb-2 bg-hotpink-50 px-3 py-1 rounded-full border border-hotpink-100">
-            <Heart className="w-3.5 h-3.5 fill-hotpink-500 text-hotpink-500" />
-            <span>Big Milestones & Sweet Ordinary Days</span>
+          <div className="inline-flex items-center space-x-1.5 text-[#60efff] text-xs font-semibold uppercase tracking-wider mb-3 bg-[#341669]/65 px-3.5 py-1 rounded-full border border-[#60efff]/30 shadow-[0_0_18px_rgba(107,91,255,0.25)]">
+            <Heart className="w-3.5 h-3.5 fill-[#a855f7] text-[#a855f7]" />
+            <span>Big Milestones &amp; Sweet Ordinary Days</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-deeppurple-950 tracking-tight mb-3">
+          <h2 className="font-serif text-3xl sm:text-5xl font-bold bg-gradient-to-r from-[#d8f6ff] via-[#f3e8ff] to-[#c084fc] bg-clip-text text-transparent tracking-tight mb-3">
             Our Memory Lane
           </h2>
-          <p className="text-stone-600 font-cormorant italic text-lg sm:text-xl">
-            Because our love is built on both the unforgettable adventures and the quiet ordinary days.
+          <p className="text-[#bae6fd]/80 font-cormorant italic text-lg sm:text-xl">
+            Because our love is built on both the unforgettable adventures and the quiet glowing nights.
           </p>
         </div>
 
         {/* 🌟 MOMENT IMPORTANCE TOGGLE TABS (Big vs Ordinary) */}
         <div className="flex justify-center mb-6">
-          <div className="inline-flex p-1.5 bg-lavender-100/80 rounded-full border border-lavender-200 shadow-inner">
+          <div className="inline-flex p-1.5 bg-[#0b112c]/85 backdrop-blur-xl rounded-full border border-[#60efff]/25 shadow-[0_8px_28px_rgba(2,3,10,0.6)]">
             <button
               onClick={() => setMomentFilter('all')}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                 momentFilter === 'all'
-                  ? 'bg-white text-deeppurple-950 shadow-xs'
-                  : 'text-deeppurple-700 hover:text-deeppurple-950'
+                  ? 'bg-gradient-to-r from-[#59c3ff] to-[#6b5bff] text-white shadow-[0_0_16px_rgba(89,195,255,0.4)]'
+                  : 'text-[#d8f6ff]/75 hover:text-white'
               }`}
             >
               All Moments ({memories.length})
@@ -269,29 +168,29 @@ export const Home: React.FC = () => {
               onClick={() => setMomentFilter('big')}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center space-x-1.5 ${
                 momentFilter === 'big'
-                  ? 'bg-gradient-to-r from-turquoise-500 to-sky-500 text-white shadow-xs'
-                  : 'text-deeppurple-700 hover:text-deeppurple-950'
+                  ? 'bg-gradient-to-r from-[#59c3ff] via-[#6b5bff] to-[#a855f7] text-white shadow-[0_0_16px_rgba(107,91,255,0.45)]'
+                  : 'text-[#d8f6ff]/75 hover:text-white'
               }`}
             >
-              <Star className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300" />
+              <Star className="w-3.5 h-3.5 text-[#fef08a] fill-[#fef08a]" />
               <span>Big Moments ({bigMomentsCount})</span>
             </button>
             <button
               onClick={() => setMomentFilter('ordinary')}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center space-x-1.5 ${
                 momentFilter === 'ordinary'
-                  ? 'bg-gradient-to-r from-hotpink-500 to-pink-500 text-white shadow-xs'
-                  : 'text-deeppurple-700 hover:text-deeppurple-950'
+                  ? 'bg-gradient-to-r from-[#6b5bff] to-[#a855f7] text-white shadow-[0_0_16px_rgba(168,85,247,0.45)]'
+                  : 'text-[#d8f6ff]/75 hover:text-white'
               }`}
             >
-              <Coffee className="w-3.5 h-3.5" />
+              <Coffee className="w-3.5 h-3.5 text-[#5eead4]" />
               <span>Sweet Ordinary ({ordinaryMomentsCount})</span>
             </button>
           </div>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="bg-white rounded-3xl p-3 sm:p-4 border border-lavender-200/90 shadow-sm mb-10 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="bg-[#0b112c]/80 backdrop-blur-xl rounded-3xl p-3 sm:p-4 border border-[#60efff]/20 shadow-[0_14px_36px_rgba(2,3,10,0.55)] mb-10 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Tag Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
             {allTags.map(tag => (
@@ -300,8 +199,8 @@ export const Home: React.FC = () => {
                 onClick={() => setSelectedTag(tag)}
                 className={`text-xs px-3.5 py-1.5 rounded-full font-medium transition-all whitespace-nowrap ${
                   selectedTag === tag
-                    ? 'bg-gradient-to-r from-turquoise-500 to-sky-500 text-white shadow-sm'
-                    : 'bg-lavender-50 text-deeppurple-700 hover:bg-turquoise-50 hover:text-turquoise-800'
+                    ? 'bg-gradient-to-r from-[#59c3ff] via-[#6b5bff] to-[#a855f7] text-white shadow-[0_0_14px_rgba(89,195,255,0.35)]'
+                    : 'bg-[#131b3f]/80 text-[#d8f6ff]/80 border border-[#6b5bff]/25 hover:bg-[#341669]/80 hover:text-[#60efff]'
                 }`}
               >
                 {tag}
@@ -311,18 +210,18 @@ export const Home: React.FC = () => {
 
           {/* Search Input */}
           <div className="relative w-full md:w-64">
-            <Search className="w-4 h-4 text-lavender-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#60efff]/70 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search moments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 text-xs sm:text-sm rounded-full bg-lavender-50/50 border border-lavender-200 focus:outline-none focus:border-turquoise-400 focus:ring-1 focus:ring-turquoise-300 transition-all text-deeppurple-900 placeholder:text-lavender-400"
+              className="w-full pl-9 pr-4 py-1.5 text-xs sm:text-sm rounded-full bg-[#060919]/80 border border-[#6b5bff]/35 focus:outline-none focus:border-[#60efff] focus:ring-1 focus:ring-[#60efff]/60 transition-all text-[#f3e8ff] placeholder:text-[#818cf8]/60"
             />
           </div>
         </div>
 
-        {/* Memory Cards Feed: Big Moments span full width, Ordinary moments form 2 or more cards in a row on wide devices */}
+        {/* Memory Cards Feed */}
         {filteredMemories.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
             {filteredMemories.map((memory) => (
@@ -330,14 +229,14 @@ export const Home: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-16 px-4 bg-white rounded-3xl border border-lavender-200 max-w-md mx-auto shadow-xs">
-            <div className="w-14 h-14 rounded-full bg-lavender-50 text-lavender-500 flex items-center justify-center mx-auto mb-3">
+          <div className="text-center py-16 px-4 bg-[#0b112c]/80 backdrop-blur-xl rounded-3xl border border-[#60efff]/25 max-w-md mx-auto shadow-[0_16px_40px_rgba(2,3,10,0.6)]">
+            <div className="w-14 h-14 rounded-full bg-[#341669]/70 text-[#60efff] border border-[#60efff]/30 flex items-center justify-center mx-auto mb-3">
               <Calendar className="w-6 h-6" />
             </div>
-            <h3 className="font-serif text-lg font-semibold text-deeppurple-900 mb-1">
+            <h3 className="font-serif text-lg font-semibold text-[#d8f6ff] mb-1">
               No moments found
             </h3>
-            <p className="text-xs text-stone-500 mb-4">
+            <p className="text-xs text-[#d8b4fe]/75 mb-4">
               Try choosing a different filter or clearing your search query.
             </p>
             <button
@@ -346,7 +245,7 @@ export const Home: React.FC = () => {
                 setMomentFilter('all');
                 setSearchQuery('');
               }}
-              className="text-xs text-turquoise-600 underline font-medium"
+              className="text-xs text-[#60efff] underline font-medium hover:text-white"
             >
               Reset filters
             </button>
@@ -354,12 +253,12 @@ export const Home: React.FC = () => {
         )}
 
         {/* Sweet Love Letter Footer Quote */}
-        <div className="mt-20 text-center max-w-xl mx-auto py-8 px-6 border border-lavender-200 bg-white/80 rounded-3xl shadow-xs">
-          <Heart className="w-5 h-5 text-hotpink-500 fill-hotpink-400 mx-auto mb-3" />
-          <blockquote className="font-serif italic text-lg sm:text-xl text-deeppurple-950 leading-relaxed mb-2">
+        <div className="mt-20 text-center max-w-xl mx-auto py-8 px-6 border border-[#60efff]/25 bg-gradient-to-br from-[#0b112c]/90 via-[#2e1065]/70 to-[#060919]/90 backdrop-blur-xl rounded-3xl shadow-[0_16px_40px_rgba(2,3,10,0.65),0_0_28px_rgba(107,91,255,0.2)]">
+          <Heart className="w-5 h-5 text-[#60efff] fill-[#a855f7] mx-auto mb-3 animate-pulse" />
+          <blockquote className="font-serif italic text-lg sm:text-xl text-[#f3e8ff] leading-relaxed mb-2">
             "In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine."
           </blockquote>
-          <cite className="font-cormorant text-lavender-600 text-sm tracking-wide font-medium">
+          <cite className="font-cormorant text-[#60efff] text-sm tracking-wide font-medium">
             — Maya Angelou
           </cite>
         </div>

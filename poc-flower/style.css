@@ -1,0 +1,621 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root,
+body[data-flower="bibble-tulip"] {
+  --bg-top: #02030a;
+  --bg-mid: #060919;
+  --bg-bottom: #0b112c;
+  --core-glow: rgba(96, 239, 255, 0.85);
+  --core-glow-secondary: rgba(168, 85, 247, 0.75);
+  --sparkle-color: #a5f3fc;
+  --sparkle-shadow: #818cf8;
+  --leaf-glow: rgba(45, 212, 191, 0.28);
+}
+
+body[data-flower="100-rose-bouquet"] {
+  --bg-top: #070205;
+  --bg-mid: #14050c;
+  --bg-bottom: #210713;
+  --core-glow: rgba(244, 63, 94, 0.82);
+  --core-glow-secondary: rgba(251, 113, 133, 0.65);
+  --sparkle-color: #ffe4e6;
+  --sparkle-shadow: #fb7185;
+  --leaf-glow: rgba(52, 211, 153, 0.22);
+}
+
+body[data-flower="baby-breath"] {
+  --bg-top: #02050d;
+  --bg-mid: #071024;
+  --bg-bottom: #0d1b38;
+  --core-glow: rgba(224, 242, 254, 0.88);
+  --core-glow-secondary: rgba(147, 197, 253, 0.68);
+  --sparkle-color: #ffffff;
+  --sparkle-shadow: #93c5fd;
+  --leaf-glow: rgba(110, 231, 183, 0.24);
+}
+
+body[data-flower="lily"] {
+  --bg-top: #05020a;
+  --bg-mid: #11061c;
+  --bg-bottom: #1c092b;
+  --core-glow: rgba(244, 114, 182, 0.85);
+  --core-glow-secondary: rgba(250, 204, 21, 0.65);
+  --sparkle-color: #fef08a;
+  --sparkle-shadow: #f472b6;
+  --leaf-glow: rgba(74, 222, 128, 0.24);
+}
+
+body[data-flower="peony"] {
+  --bg-top: #080306;
+  --bg-mid: #160812;
+  --bg-bottom: #240c1d;
+  --core-glow: rgba(251, 113, 133, 0.85);
+  --core-glow-secondary: rgba(253, 224, 71, 0.65);
+  --sparkle-color: #fef3c7;
+  --sparkle-shadow: #fb7185;
+  --leaf-glow: rgba(94, 234, 212, 0.22);
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg-top);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.7s ease;
+}
+
+body.not-loaded * {
+  animation-play-state: paused !important;
+}
+
+/* Interactive Firefly & Starlight Canvas */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Night Sky Background & Soft Aurora */
+.night-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+      ellipse at 50% 25%,
+      var(--bg-mid) 0%,
+      var(--bg-top) 70%
+    ),
+    linear-gradient(to top, var(--bg-bottom) 0%, var(--bg-top) 100%);
+  transition: background 0.7s ease;
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0.34;
+  pointer-events: none;
+  transition: background 0.7s ease;
+}
+
+.aurora--1 {
+  width: 65vw;
+  height: 45vh;
+  top: 8%;
+  left: 18%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow) 0%,
+    var(--core-glow-secondary) 55%,
+    transparent 80%
+  );
+  animation: auroraDrift 14s ease-in-out infinite alternate;
+}
+
+.aurora--2 {
+  width: 55vw;
+  height: 40vh;
+  bottom: 10%;
+  right: 15%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow-secondary) 0%,
+    var(--leaf-glow) 60%,
+    transparent 80%
+  );
+  animation: auroraDrift 18s ease-in-out infinite alternate-reverse;
+}
+
+.moon-glow {
+  position: absolute;
+  top: -12vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58vmin;
+  height: 58vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.14) 0%,
+    var(--core-glow-secondary) 38%,
+    transparent 70%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Top Header Badge */
+.flower-header {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  text-align: center;
+  pointer-events: none;
+}
+
+.flower-header__title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(18px, 2.5vmin, 26px);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 2px 24px var(--core-glow);
+}
+
+.flower-header__subtitle {
+  font-size: clamp(10px, 1.3vmin, 12.5px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.72);
+  margin-top: 4px;
+}
+
+/* Main Garden Stage */
+.garden {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.ground-mist {
+  position: absolute;
+  bottom: -6vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 95vw;
+  height: 28vmin;
+  background: radial-gradient(
+    ellipse at center,
+    var(--leaf-glow) 0%,
+    var(--core-glow-secondary) 48%,
+    transparent 75%
+  );
+  filter: blur(26px);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.flowers {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ============================================================================
+   HERO FLOWER ASSET STAGE (SINGLE FLOWER SHOWCASE)
+   ============================================================================ */
+.hero-asset-stage {
+  position: relative;
+  width: min(92vw, 1080px);
+  height: min(80vh, 760px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center bottom;
+}
+
+.hero-asset__halo {
+  position: absolute;
+  width: 46vmin;
+  height: 46vmin;
+  border-radius: 50%;
+  border: 0.35vmin solid var(--sparkle-color);
+  box-shadow: 0 0 4vmin var(--core-glow), inset 0 0 3vmin var(--core-glow);
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  animation: assetHaloWave 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+}
+
+.hero-asset__backlight {
+  position: absolute;
+  width: 65vmin;
+  height: 65vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--core-glow) 0%,
+    var(--core-glow-secondary) 45%,
+    transparent 72%
+  );
+  filter: blur(45px);
+  opacity: 0.42;
+  pointer-events: none;
+  z-index: 1;
+  animation: backlightPulse 4.5s ease-in-out infinite alternate;
+}
+
+.hero-asset__frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  animation:
+    assetBloomReveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    assetGentleFloat 6s ease-in-out 1.5s infinite alternate;
+}
+
+.hero-asset__img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 28px;
+  /* Feather outer edges seamlessly into the night sky background */
+  -webkit-mask-image: radial-gradient(
+    ellipse 88% 86% at 50% 50%,
+    #000 62%,
+    rgba(0, 0, 0, 0.85) 76%,
+    transparent 98%
+  );
+  mask-image: radial-gradient(
+    ellipse 88% 86% at 50% 50%,
+    #000 62%,
+    rgba(0, 0, 0, 0.85) 76%,
+    transparent 98%
+  );
+  filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.75))
+    drop-shadow(0 0 32px var(--core-glow));
+  transition: transform 0.5s ease;
+}
+
+.hero-asset__badge {
+  position: absolute;
+  bottom: 24px;
+  right: 28px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(6, 9, 25, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  color: rgba(226, 232, 240, 0.85);
+  font-size: 11.5px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.hero-asset__badge:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ============================================================================
+   ALL-5 GALLERY GRID VIEW
+   ============================================================================ */
+.asset-gallery-grid {
+  width: min(94vw, 1280px);
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 20px;
+  padding: 16px 8px 32px;
+  z-index: 10;
+  scrollbar-width: thin;
+}
+
+.asset-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background: rgba(11, 17, 44, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+  animation: cardFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: var(--card-delay, 0s);
+}
+
+.asset-card:hover {
+  transform: translateY(-5px) scale(1.015);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7), 0 0 24px var(--core-glow);
+}
+
+.asset-card__img-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #02030a;
+}
+
+.asset-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.asset-card:hover .asset-card__img {
+  transform: scale(1.06);
+}
+
+.asset-card__body {
+  padding: 12px 16px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.asset-card__title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.asset-card__path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: rgba(165, 243, 252, 0.8);
+  margin-top: 2px;
+}
+
+.asset-card__dl {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 11px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.asset-card__dl:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* ============================================================================
+   FLOATING UI CONTROLS
+   ============================================================================ */
+.controls {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(8, 12, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65);
+}
+
+.controls__group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip,
+.replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 232, 240, 0.85);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+}
+
+.chip:hover,
+.replay-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.chip.active {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.48);
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--core-glow);
+}
+
+.chip__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chip__dot--bibble {
+  background: linear-gradient(135deg, #60efff, #a855f7);
+  box-shadow: 0 0 6px #60efff;
+}
+
+.chip__dot--rose {
+  background: linear-gradient(135deg, #fda4af, #e11d48);
+  box-shadow: 0 0 6px #fb7185;
+}
+
+.chip__dot--gypso {
+  background: linear-gradient(135deg, #ffffff, #93c5fd);
+  box-shadow: 0 0 6px #ffffff;
+}
+
+.chip__dot--lily {
+  background: linear-gradient(135deg, #fef08a, #f43f5e, #a21caf);
+  box-shadow: 0 0 6px #f472b6;
+}
+
+.chip__dot--peony {
+  background: linear-gradient(135deg, #fff1f2, #fb7185, #fde047);
+  box-shadow: 0 0 6px #fda4af;
+}
+
+.chip__dot--grid {
+  background: conic-gradient(#60efff, #f43f5e, #fef08a, #a855f7, #60efff);
+  box-shadow: 0 0 6px #ffffff;
+}
+
+.replay-btn {
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  padding-left: 14px;
+}
+
+/* ============================================================================
+   KEYFRAME ANIMATIONS
+   ============================================================================ */
+@keyframes assetBloomReveal {
+  0% {
+    transform: translateY(4vmin) scale(0.84);
+    opacity: 0;
+    filter: blur(12px) brightness(1.35);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    filter: blur(0px) brightness(1);
+  }
+}
+
+@keyframes assetGentleFloat {
+  0% {
+    transform: translateY(0px) scale(1) rotate(-0.4deg);
+  }
+  100% {
+    transform: translateY(-8px) scale(1.018) rotate(0.4deg);
+  }
+}
+
+@keyframes assetHaloWave {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes backlightPulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.34;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 0.52;
+  }
+}
+
+@keyframes cardFadeUp {
+  0% {
+    transform: translateY(16px) scale(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes auroraDrift {
+  0% {
+    transform: translate(-4%, -3%) scale(0.96);
+  }
+  100% {
+    transform: translate(4%, 3%) scale(1.06);
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-asset-stage {
+    width: 96vw;
+    height: 70vh;
+  }
+  .controls {
+    bottom: 12px;
+    padding: 6px 10px;
+    gap: 6px;
+    max-width: 96vw;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .controls__group {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .chip,
+  .replay-btn {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+  .replay-btn {
+    border-left: none;
+    padding-left: 10px;
+  }
+}

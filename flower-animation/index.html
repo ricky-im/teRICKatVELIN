@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blooming Bibble Tulips — Night Garden</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="not-loaded" data-theme="bibble">
+  <!-- Ambient Night Sky & Starfield Canvas -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <div class="night-sky" aria-hidden="true">
+    <div class="aurora aurora--1"></div>
+    <div class="aurora aurora--2"></div>
+    <div class="moon-glow"></div>
+  </div>
+
+  <!-- Main Blooming Tulip Garden -->
+  <main class="garden" id="garden">
+    <!-- Ambient Ground Glow -->
+    <div class="ground-mist"></div>
+
+    <!-- Bouquet of Glowing Tulips -->
+    <div class="flowers" id="flowers">
+      <!-- Tulip 1: Left Leaning -->
+      <div class="tulip tulip--1" style="--stem-h: 45vmin; --tilt: -11deg; --delay: 0.25s; --scale: 0.92;">
+        <div class="tulip__head-wrap">
+          <div class="tulip__head">
+            <div class="tulip__bloom-halo"></div>
+            <div class="tulip__core-glow"></div>
+            <div class="tulip__stamen-group">
+              <span class="tulip__stamen tulip__stamen--left"></span>
+              <span class="tulip__stamen tulip__stamen--center"></span>
+              <span class="tulip__stamen tulip__stamen--right"></span>
+            </div>
+            <!-- Back / Inner Petals -->
+            <div class="tulip__petal tulip__petal--back-left"></div>
+            <div class="tulip__petal tulip__petal--back-right"></div>
+            <div class="tulip__petal tulip__petal--inner"></div>
+            <!-- Front Cup Petals -->
+            <div class="tulip__petal tulip__petal--left"></div>
+            <div class="tulip__petal tulip__petal--right"></div>
+            <div class="tulip__petal tulip__petal--center"></div>
+            <div class="tulip__calyx"></div>
+            <!-- Rising Fairy Pollen Lights (Triggered on Bloom) -->
+            <div class="tulip__sparkles">
+              <span style="--i: 1"></span>
+              <span style="--i: 2"></span>
+              <span style="--i: 3"></span>
+              <span style="--i: 4"></span>
+              <span style="--i: 5"></span>
+              <span style="--i: 6"></span>
+            </div>
+          </div>
+        </div>
+        <div class="tulip__stem">
+          <div class="tulip__stem-leaf tulip__stem-leaf--left"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--right"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--base-left"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--base-right"></div>
+        </div>
+      </div>
+
+      <!-- Tulip 2: Center Hero Tulip -->
+      <div class="tulip tulip--2" style="--stem-h: 55vmin; --tilt: 0deg; --delay: 0s; --scale: 1.08;">
+        <div class="tulip__head-wrap">
+          <div class="tulip__head">
+            <div class="tulip__bloom-halo"></div>
+            <div class="tulip__core-glow"></div>
+            <div class="tulip__stamen-group">
+              <span class="tulip__stamen tulip__stamen--left"></span>
+              <span class="tulip__stamen tulip__stamen--center"></span>
+              <span class="tulip__stamen tulip__stamen--right"></span>
+            </div>
+            <div class="tulip__petal tulip__petal--back-left"></div>
+            <div class="tulip__petal tulip__petal--back-right"></div>
+            <div class="tulip__petal tulip__petal--inner"></div>
+            <div class="tulip__petal tulip__petal--left"></div>
+            <div class="tulip__petal tulip__petal--right"></div>
+            <div class="tulip__petal tulip__petal--center"></div>
+            <div class="tulip__calyx"></div>
+            <div class="tulip__sparkles">
+              <span style="--i: 1"></span>
+              <span style="--i: 2"></span>
+              <span style="--i: 3"></span>
+              <span style="--i: 4"></span>
+              <span style="--i: 5"></span>
+              <span style="--i: 6"></span>
+              <span style="--i: 7"></span>
+              <span style="--i: 8"></span>
+            </div>
+          </div>
+        </div>
+        <div class="tulip__stem">
+          <div class="tulip__stem-leaf tulip__stem-leaf--left"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--right"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--base-left"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--base-right"></div>
+        </div>
+      </div>
+
+      <!-- Tulip 3: Right Leaning -->
+      <div class="tulip tulip--3" style="--stem-h: 47vmin; --tilt: 11deg; --delay: 0.35s; --scale: 0.95;">
+        <div class="tulip__head-wrap">
+          <div class="tulip__head">
+            <div class="tulip__bloom-halo"></div>
+            <div class="tulip__core-glow"></div>
+            <div class="tulip__stamen-group">
+              <span class="tulip__stamen tulip__stamen--left"></span>
+              <span class="tulip__stamen tulip__stamen--center"></span>
+              <span class="tulip__stamen tulip__stamen--right"></span>
+            </div>
+            <div class="tulip__petal tulip__petal--back-left"></div>
+            <div class="tulip__petal tulip__petal--back-right"></div>
+            <div class="tulip__petal tulip__petal--inner"></div>
+            <div class="tulip__petal tulip__petal--left"></div>
+            <div class="tulip__petal tulip__petal--right"></div>
+            <div class="tulip__petal tulip__petal--center"></div>
+            <div class="tulip__calyx"></div>
+            <div class="tulip__sparkles">
+              <span style="--i: 1"></span>
+              <span style="--i: 2"></span>
+              <span style="--i: 3"></span>
+              <span style="--i: 4"></span>
+              <span style="--i: 5"></span>
+              <span style="--i: 6"></span>
+            </div>
+          </div>
+        </div>
+        <div class="tulip__stem">
+          <div class="tulip__stem-leaf tulip__stem-leaf--left"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--right"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--base-left"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--base-right"></div>
+        </div>
+      </div>
+
+      <!-- Tulip 4: Far Left Smaller Tulip -->
+      <div class="tulip tulip--4" style="--stem-h: 36vmin; --tilt: -20deg; --delay: 0.55s; --scale: 0.78;">
+        <div class="tulip__head-wrap">
+          <div class="tulip__head">
+            <div class="tulip__bloom-halo"></div>
+            <div class="tulip__core-glow"></div>
+            <div class="tulip__stamen-group">
+              <span class="tulip__stamen tulip__stamen--left"></span>
+              <span class="tulip__stamen tulip__stamen--center"></span>
+              <span class="tulip__stamen tulip__stamen--right"></span>
+            </div>
+            <div class="tulip__petal tulip__petal--back-left"></div>
+            <div class="tulip__petal tulip__petal--back-right"></div>
+            <div class="tulip__petal tulip__petal--inner"></div>
+            <div class="tulip__petal tulip__petal--left"></div>
+            <div class="tulip__petal tulip__petal--right"></div>
+            <div class="tulip__petal tulip__petal--center"></div>
+            <div class="tulip__calyx"></div>
+            <div class="tulip__sparkles">
+              <span style="--i: 1"></span>
+              <span style="--i: 2"></span>
+              <span style="--i: 3"></span>
+              <span style="--i: 4"></span>
+            </div>
+          </div>
+        </div>
+        <div class="tulip__stem">
+          <div class="tulip__stem-leaf tulip__stem-leaf--left"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--right"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--base-left"></div>
+        </div>
+      </div>
+
+      <!-- Tulip 5: Far Right Smaller Tulip -->
+      <div class="tulip tulip--5" style="--stem-h: 38vmin; --tilt: 19deg; --delay: 0.65s; --scale: 0.8;">
+        <div class="tulip__head-wrap">
+          <div class="tulip__head">
+            <div class="tulip__bloom-halo"></div>
+            <div class="tulip__core-glow"></div>
+            <div class="tulip__stamen-group">
+              <span class="tulip__stamen tulip__stamen--left"></span>
+              <span class="tulip__stamen tulip__stamen--center"></span>
+              <span class="tulip__stamen tulip__stamen--right"></span>
+            </div>
+            <div class="tulip__petal tulip__petal--back-left"></div>
+            <div class="tulip__petal tulip__petal--back-right"></div>
+            <div class="tulip__petal tulip__petal--inner"></div>
+            <div class="tulip__petal tulip__petal--left"></div>
+            <div class="tulip__petal tulip__petal--right"></div>
+            <div class="tulip__petal tulip__petal--center"></div>
+            <div class="tulip__calyx"></div>
+            <div class="tulip__sparkles">
+              <span style="--i: 1"></span>
+              <span style="--i: 2"></span>
+              <span style="--i: 3"></span>
+              <span style="--i: 4"></span>
+            </div>
+          </div>
+        </div>
+        <div class="tulip__stem">
+          <div class="tulip__stem-leaf tulip__stem-leaf--left"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--right"></div>
+          <div class="tulip__stem-leaf tulip__stem-leaf--base-right"></div>
+        </div>
+      </div>
+
+      <!-- Short Ground Grass Tuft Clustered Around the Stems Base -->
+      <div class="foliage">
+        <div class="grass-blade grass-blade--1"></div>
+        <div class="grass-blade grass-blade--2"></div>
+        <div class="grass-blade grass-blade--3"></div>
+        <div class="grass-blade grass-blade--4"></div>
+        <div class="grass-blade grass-blade--5"></div>
+        <div class="grass-blade grass-blade--6"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Subtle Floating Replay Control -->
+  <aside class="controls" aria-label="Flower Controls">
+    <button class="replay-btn" id="replay-btn" title="Replay Blooming Animation">
+      &#x21bb; Replay Bloom
+    </button>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
