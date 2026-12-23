@@ -1,5 +1,14 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Camera, RefreshCw, Upload, Sparkles, Heart, Check, ArrowRight, AlertCircle, Sliders, Smile } from 'lucide-react';
+import {
+  Camera,
+  RefreshCw,
+  Upload,
+  Check,
+  ArrowRight,
+  AlertCircle,
+  Sliders,
+  Aperture,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useKeepsake } from '../context/KeepsakeContext';
 import { compressImage, captureVideoFrame } from '../utils/imageCompressor';
@@ -8,12 +17,19 @@ import { playShutterSound, playChimeSound } from '../utils/sound';
 type FilterType = 'normal' | 'warm' | 'rose' | 'vintage' | 'bw';
 type FrameStyle = 'polaroid' | 'classic' | 'blush' | 'film';
 
-const MOOD_EMOJIS = ['💖', '🥰', '🌸', '✨', '🥂', '💌', '🍦', '🥺', '🌻', '☕️'];
+const FILTER_LABELS: Record<FilterType, string> = {
+  rose: 'Velvet Rose',
+  warm: 'Candlelight',
+  normal: 'Natural',
+  vintage: '35mm Warm',
+  bw: 'Cinema Noir',
+};
+
+const MOOD_MARKS = ['🤍', '🥀', '🕯️', '🥂', '✉️', '🌙', '☕️', '✨'];
 
 export const CameraPage: React.FC = () => {
   const { addSnap, setActiveTab } = useKeepsake();
 
-  // Camera stream states
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -22,17 +38,16 @@ export const CameraPage: React.FC = () => {
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [isFlashActive, setIsFlashActive] = useState<boolean>(false);
 
-  // Photo captured state
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
-  const [selectedFilter, setSelectedFilter] = useState<FilterType>('rose');
+  const [selectedFilter, setSelectedFilter] = useState<FilterType>('warm');
   const [selectedFrame, setSelectedFrame] = useState<FrameStyle>('polaroid');
   const [caption, setCaption] = useState<string>('');
-  const [selectedEmoji, setSelectedEmoji] = useState<string>('💖');
+  const [selectedEmoji, setSelectedEmoji] = useState<string>('🤍');
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
 
-  // Current formatted timestamp
-  const nowFormatted = new Date().toLocaleDateString('en-US', {
+  const now = new Date();
+  const nowFormatted = now.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -40,18 +55,21 @@ export const CameraPage: React.FC = () => {
     minute: '2-digit',
   });
 
+  const filmStamp = `'${String(now.getFullYear()).slice(-2)} ${String(
+    now.getMonth() + 1
+  ).padStart(2, '0')} ${String(now.getDate()).padStart(2, '0')}`;
+
   // Start webcam stream
   const startCamera = useCallback(async () => {
     setCameraError(null);
 
-    // Stop existing stream if running
     if (stream) {
-      stream.getTracks().forEach(track => track.stop());
+      stream.getTracks().forEach((track) => track.stop());
     }
 
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('Camera is not supported on this device/browser');
+        throw new Error('Camera is not supported on this device or browser.');
       }
 
       const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -69,12 +87,14 @@ export const CameraPage: React.FC = () => {
       }
     } catch (err: unknown) {
       console.warn('Camera access blocked or unavailable:', err);
-      const message = err instanceof Error ? err.message : 'Camera permission was denied or is unavailable.';
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Camera permission was denied or is unavailable.';
       setCameraError(message);
     }
   }, [facingMode]);
 
-  // Handle stream initialization & teardown
   useEffect(() => {
     if (!capturedImage) {
       startCamera();
@@ -82,45 +102,38 @@ export const CameraPage: React.FC = () => {
 
     return () => {
       if (stream) {
-        stream.getTracks().forEach(track => track.stop());
+        stream.getTracks().forEach((track) => track.stop());
       }
     };
   }, [startCamera, capturedImage]);
 
-  // Flip camera between front and back
   const handleToggleCamera = () => {
-    setFacingMode(prev => (prev === 'user' ? 'environment' : 'user'));
+    setFacingMode((prev) => (prev === 'user' ? 'environment' : 'user'));
   };
 
-  // Trigger shutter click
   const handleSnap = () => {
     if (!videoRef.current) return;
 
     playShutterSound();
     setIsFlashActive(true);
-
-    setTimeout(() => {
-      setIsFlashActive(false);
-    }, 280);
+    setTimeout(() => setIsFlashActive(false), 300);
 
     const frameData = captureVideoFrame(videoRef.current, selectedFilter);
     if (frameData) {
       setCapturedImage(frameData);
       if (stream) {
-        stream.getTracks().forEach(track => track.stop());
+        stream.getTracks().forEach((track) => track.stop());
         setStream(null);
       }
     }
   };
 
-  // Retake photo
   const handleRetake = () => {
     setCapturedImage(null);
     setSaveSuccess(false);
     setCaption('');
   };
 
-  // Fallback: upload from gallery
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -138,7 +151,6 @@ export const CameraPage: React.FC = () => {
     }
   };
 
-  // Save the captured snap to persistent IndexedDB
   const handleSaveSnap = async () => {
     if (!capturedImage) return;
 
@@ -147,7 +159,7 @@ export const CameraPage: React.FC = () => {
 
       const success = await addSnap({
         imageData: capturedImage,
-        caption: caption.trim() || 'A sweet moment saved forever in our heart.',
+        caption: caption.trim() || 'A quiet moment kept in candlelight.',
         timestamp: nowFormatted,
         moodEmoji: selectedEmoji,
         filter: selectedFilter,
@@ -158,13 +170,15 @@ export const CameraPage: React.FC = () => {
         playChimeSound();
         setSaveSuccess(true);
 
-        // Confetti celebration using Bibble Tulip palette
+        // Restrained champagne & velvet-rose confetti
         try {
           confetti({
-            particleCount: 75,
-            spread: 75,
-            origin: { y: 0.6 },
-            colors: ['#60EFFF', '#59C3FF', '#6B5BFF', '#A855F7', '#5EEAD4'],
+            particleCount: 48,
+            spread: 62,
+            startVelocity: 28,
+            gravity: 0.75,
+            origin: { y: 0.62 },
+            colors: ['#DFC5A0', '#C9A97E', '#F5EFE6', '#C9969D', '#8B4A52'],
           });
         } catch {
           // ignore
@@ -172,7 +186,7 @@ export const CameraPage: React.FC = () => {
       }
     } catch (err) {
       console.error('Failed to save snap:', err);
-      alert('Failed to save snap to database.');
+      alert('Failed to preserve this frame in the archive.');
     } finally {
       setIsSaving(false);
     }
@@ -181,124 +195,131 @@ export const CameraPage: React.FC = () => {
   const getFilterClass = (filter: FilterType) => {
     switch (filter) {
       case 'warm':
-        return 'sepia-[0.25] contrast-[1.05] saturate-[1.2]';
+        return 'sepia-[0.22] contrast-[1.06] saturate-[1.08]';
       case 'rose':
-        return 'contrast-[1.05] saturate-[1.25] hue-rotate-[-10deg]';
+        return 'contrast-[1.05] saturate-[1.06] sepia-[0.14] hue-rotate-[-8deg]';
       case 'vintage':
-        return 'sepia-[0.5] contrast-[1.1] brightness-[0.95]';
+        return 'sepia-[0.42] contrast-[1.12] brightness-[0.94]';
       case 'bw':
-        return 'grayscale contrast-[1.2]';
+        return 'grayscale contrast-[1.22] brightness-[0.98]';
       default:
         return '';
     }
   };
 
   return (
-    <div className="min-h-screen max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-28 text-[#f3e8ff]">
-      {/* Page Header */}
-      <div className="text-center mb-6">
-        <div className="inline-flex items-center space-x-1.5 text-[#60efff] bg-[#341669]/65 border border-[#60efff]/30 text-xs font-semibold uppercase tracking-wider px-3.5 py-1 rounded-full mb-1.5 shadow-[0_0_16px_rgba(107,91,255,0.25)]">
-          <Sparkles className="w-3.5 h-3.5 text-[#60efff]" />
-          <span>Keepsake Photo Booth</span>
+    <div className="min-h-screen max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-12 pb-36 text-[#F5EFE6]">
+      {/* Editorial Header */}
+      <div className="text-center mb-8 sm:mb-10">
+        <div className="flex items-center justify-center gap-3 mb-3">
+          <span className="h-[1px] w-7 bg-gradient-to-r from-transparent to-[#C9A97E]/45" />
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#C9A97E]">
+            Chapter II · 35mm Film Booth
+          </span>
+          <span className="h-[1px] w-7 bg-gradient-to-l from-transparent to-[#C9A97E]/45" />
         </div>
-        <h2 className="font-serif text-3xl sm:text-4xl font-bold bg-gradient-to-r from-[#d8f6ff] via-[#f3e8ff] to-[#c084fc] bg-clip-text text-transparent">
-          Live Moments Camera
+        <h2 className="font-serif text-4xl sm:text-5xl font-light text-[#F5EFE6] tracking-[-0.01em] mb-2">
+          Capture a Frame
         </h2>
-        <p className="font-cormorant italic text-[#bae6fd]/80 text-base sm:text-lg">
-          Capture what we are feeling right now, stamp it with love, and keep it forever.
+        <p className="font-serif italic text-[#A69A8E] text-lg">
+          Freeze the quiet light of this hour, inscribe a note, and keep it forever.
         </p>
       </div>
 
-      {/* Main Viewfinder / Review Card */}
-      <div className="bg-[#0b112c]/85 backdrop-blur-xl rounded-3xl p-4 sm:p-7 shadow-polaroid border border-[#60efff]/25 max-w-xl mx-auto flex flex-col items-center">
-        {/* Shutter flash overlay effect */}
+      {/* Analog Viewfinder & Review Console */}
+      <div className="luxury-panel rounded-2xl p-4 sm:p-7 max-w-xl mx-auto flex flex-col items-center">
         {isFlashActive && (
-          <div className="fixed inset-0 bg-white z-50 pointer-events-none animate-shutter" />
+          <div className="fixed inset-0 bg-[#F5EFE6] z-50 pointer-events-none animate-shutter" />
         )}
 
-        {/* 1. Live Viewfinder OR Freeze Frame */}
-        <div className="relative w-full aspect-[4/3] sm:aspect-square bg-[#02030a] rounded-2xl overflow-hidden shadow-inner border border-[#60efff]/20 flex items-center justify-center group">
+        {/* 1. Viewfinder / Freeze Frame (Portrait-friendly on iPhone, Square on iPad) */}
+        <div className="relative w-full aspect-[3/4] sm:aspect-square bg-[#070605] rounded-xl overflow-hidden border border-[#C9A97E]/20 flex items-center justify-center group">
           {capturedImage ? (
-            /* Freeze Frame Review */
-            <div className="relative w-full h-full flex items-center justify-center bg-[#02030a]">
+            <div className="relative w-full h-full flex items-center justify-center bg-[#070605]">
               <img
                 src={capturedImage}
-                alt="Captured Snap"
-                className={`w-full h-full object-cover transition-all ${getFilterClass(selectedFilter)}`}
+                alt="Captured Frame"
+                className={`w-full h-full object-cover transition-all duration-500 ${getFilterClass(
+                  selectedFilter
+                )}`}
               />
 
-              {/* Vintage Date Stamp */}
-              <div className="absolute bottom-3 right-3 text-[#60efff] font-mono text-xs sm:text-sm tracking-widest drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)] opacity-95 select-none">
-                '26 11 15
+              {/* Warm Amber Analog Date Stamp */}
+              <div className="absolute bottom-3.5 right-4 text-[#E6AE67] font-mono text-xs tracking-[0.22em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] opacity-90 select-none">
+                {filmStamp}
               </div>
 
-              {/* Stamp overlay */}
-              <div className="absolute bottom-3 left-3 bg-[#060919]/85 backdrop-blur-md border border-[#60efff]/35 px-2.5 py-1 rounded-full text-xs font-medium text-[#d8f6ff] shadow flex items-center gap-1.5">
-                <span>{selectedEmoji}</span>
-                <span className="font-handwriting text-sm text-[#f3e8ff]">Our Keepsake</span>
+              {/* Subtle Inscription Seal */}
+              <div className="absolute bottom-3.5 left-3.5 bg-[#0C0A09]/75 backdrop-blur-md border border-[#C9A97E]/25 px-3 py-1 rounded-full text-[11px] text-[#E8DFD3] flex items-center gap-1.5">
+                <span className="text-xs">{selectedEmoji}</span>
+                <span className="font-serif italic text-xs text-[#DFC5A0]">Private Print</span>
               </div>
             </div>
           ) : cameraError ? (
-            /* Camera Permission Error / Fallback State */
-            <div className="p-6 text-center text-[#d8b4fe] max-w-sm flex flex-col items-center">
-              <div className="w-14 h-14 rounded-full bg-[#341669]/70 text-[#60efff] border border-[#60efff]/30 flex items-center justify-center mb-3">
-                <AlertCircle className="w-8 h-8" />
+            <div className="p-8 text-center max-w-sm flex flex-col items-center">
+              <div className="w-12 h-12 rounded-full bg-[#1A1614] text-[#C9A97E] border border-[#C9A97E]/25 flex items-center justify-center mb-4">
+                <AlertCircle className="w-5 h-5" strokeWidth={1.5} />
               </div>
-              <h4 className="text-[#d8f6ff] font-medium text-base mb-1">
-                Camera Access Needed
+              <h4 className="font-serif text-xl font-light text-[#F5EFE6] mb-1.5">
+                Camera Lens Unavailable
               </h4>
-              <p className="text-xs text-[#d8b4fe]/80 mb-5 leading-relaxed">
-                Allow camera permissions in your browser or simply upload a photo directly from your device gallery.
+              <p className="text-xs text-[#9E9388] mb-6 leading-relaxed">
+                Grant camera permission in your browser, or select a photograph directly from your device library.
               </p>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#59c3ff] via-[#6b5bff] to-[#a855f7] hover:brightness-110 text-white text-xs font-semibold shadow-[0_0_20px_rgba(89,195,255,0.35)] transition-all flex items-center space-x-2"
+                className="px-6 py-2.5 rounded-full bg-[#F5EFE6] hover:bg-[#DFC5A0] text-[#0C0A09] text-[11px] uppercase tracking-[0.16em] font-medium transition-colors flex items-center gap-2"
               >
-                <Upload className="w-4 h-4" />
-                <span>Upload From Gallery</span>
+                <Upload className="w-3.5 h-3.5" strokeWidth={1.6} />
+                <span>Import From Library</span>
               </button>
             </div>
           ) : (
-            /* Live Camera Video Feed */
             <div className="relative w-full h-full">
               <video
                 ref={videoRef}
                 autoPlay
                 playsInline
                 muted
-                className={`w-full h-full object-cover ${facingMode === 'user' ? 'scale-x-[-1]' : ''} ${getFilterClass(selectedFilter)}`}
+                className={`w-full h-full object-cover ${
+                  facingMode === 'user' ? 'scale-x-[-1]' : ''
+                } ${getFilterClass(selectedFilter)}`}
               />
 
-              {/* Live Viewfinder Crosshair / Framing */}
-              <div className="absolute inset-4 border border-[#60efff]/30 rounded-xl pointer-events-none flex flex-col justify-between p-3">
-                <div className="flex justify-between items-center text-white/85 text-[11px] font-mono tracking-widest">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#60efff] animate-ping" />
-                    LIVE
+              {/* Leica / 35mm Hairline Viewfinder Reticle */}
+              <div className="absolute inset-4 pointer-events-none flex flex-col justify-between p-3">
+                {/* Corner Brackets */}
+                <span className="absolute top-0 left-0 w-4 h-4 border-t border-l border-[#DFC5A0]/55" />
+                <span className="absolute top-0 right-0 w-4 h-4 border-t border-r border-[#DFC5A0]/55" />
+                <span className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-[#DFC5A0]/55" />
+                <span className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-[#DFC5A0]/55" />
+
+                <div className="flex justify-between items-center text-[#F5EFE6]/85 text-[10px] font-mono tracking-[0.22em]">
+                  <span className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C9A97E] animate-pulse" />
+                    35MM · LIVE
                   </span>
-                  <span className="text-[#60efff]">'26 11 15</span>
+                  <span className="text-[#E6AE67]">{filmStamp}</span>
                 </div>
 
                 <div className="text-center">
-                  <p className="font-handwriting text-lg text-[#d8f6ff] drop-shadow">
-                    Hold still &amp; smile ✨
+                  <p className="font-serif italic text-sm text-[#F5EFE6]/80 drop-shadow">
+                    Breathe in, stay close
                   </p>
                 </div>
               </div>
 
-              {/* Flip camera toggle button */}
               <button
                 onClick={handleToggleCamera}
-                title="Switch front/back camera"
-                className="absolute top-3 right-3 p-2.5 rounded-full bg-[#060919]/75 hover:bg-[#341669]/90 text-[#60efff] border border-[#60efff]/30 backdrop-blur-md transition-all shadow"
+                title="Switch camera lens"
+                className="absolute top-3.5 right-3.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[#0C0A09]/70 hover:bg-[#1A1614] text-[#DFC5A0] border border-[#C9A97E]/25 backdrop-blur-md transition-all active:scale-95"
               >
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           )}
         </div>
 
-        {/* Hidden file input */}
         <input
           ref={fileInputRef}
           type="file"
@@ -309,84 +330,85 @@ export const CameraPage: React.FC = () => {
 
         {/* 2. Controls Under Viewfinder */}
         {!capturedImage ? (
-          /* LIVE VIEW CONTROLS */
           <div className="w-full mt-6 flex flex-col items-center">
-            {/* Filter Pills */}
-            <div className="flex items-center space-x-2 mb-6 overflow-x-auto max-w-full pb-1 scrollbar-none">
-              {(['rose', 'warm', 'normal', 'vintage', 'bw'] as FilterType[]).map((filter) => (
+            {/* Film Stock Selector */}
+            <div className="flex items-center gap-1.5 mb-6 overflow-x-auto max-w-full pb-1 scrollbar-none">
+              {(['warm', 'rose', 'normal', 'vintage', 'bw'] as FilterType[]).map((filter) => (
                 <button
                   key={filter}
                   onClick={() => setSelectedFilter(filter)}
-                  className={`text-xs px-3.5 py-1.5 rounded-full font-medium transition-all capitalize ${
+                  className={`min-h-[38px] text-[10px] tracking-[0.14em] uppercase px-3.5 py-2 rounded-full transition-all whitespace-nowrap ${
                     selectedFilter === filter
-                      ? 'bg-gradient-to-r from-[#59c3ff] via-[#6b5bff] to-[#a855f7] text-white shadow-[0_0_14px_rgba(89,195,255,0.4)]'
-                      : 'bg-[#131b3f]/80 text-[#d8f6ff]/80 border border-[#6b5bff]/30 hover:bg-[#341669]/80 hover:text-white'
+                      ? 'bg-[#C9A97E]/20 text-[#DFC5A0] border border-[#C9A97E]/45'
+                      : 'bg-transparent text-[#9E9388] border border-[#C9A97E]/15 hover:text-[#F5EFE6]'
                   }`}
                 >
-                  {filter === 'normal' ? 'Natural' : filter}
+                  {FILTER_LABELS[filter]}
                 </button>
               ))}
             </div>
 
-            {/* Shutter Button & Fallback Upload */}
-            <div className="flex items-center justify-center space-x-6 w-full">
-              {/* Gallery Upload Fallback */}
+            {/* Tactile Mechanical Shutter Row */}
+            <div className="flex items-center justify-center gap-7 w-full">
               <button
                 onClick={() => fileInputRef.current?.click()}
-                title="Upload photo from files"
-                className="p-3.5 rounded-full bg-[#131b3f]/85 hover:bg-[#341669] text-[#60efff] hover:text-white border border-[#60efff]/30 transition-all shadow-[0_0_14px_rgba(96,239,255,0.18)]"
+                title="Import photograph from library"
+                className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full bg-[#141110] hover:bg-[#1F1A17] text-[#DFC5A0] border border-[#C9A97E]/25 transition-all active:scale-95"
               >
-                <Upload className="w-5 h-5" />
+                <Upload className="w-4 h-4" strokeWidth={1.5} />
               </button>
 
-              {/* Shutter Trigger Button */}
+              {/* Brushed Ivory Shutter Release */}
               <button
                 onClick={handleSnap}
                 disabled={!!cameraError}
-                title="Snap Photo"
-                className={`relative w-20 h-20 rounded-full border-4 border-[#d8f6ff] shadow-2xl flex items-center justify-center transition-transform active:scale-95 ${
+                title="Release Shutter"
+                className={`relative w-[78px] h-[78px] rounded-full p-1.5 border border-[#DFC5A0]/50 flex items-center justify-center transition-all duration-300 active:scale-95 ${
                   cameraError
-                    ? 'bg-slate-800 opacity-50 cursor-not-allowed'
-                    : 'bg-gradient-to-tr from-[#59c3ff] via-[#6b5bff] to-[#a855f7] ring-4 ring-[#60efff]/35 hover:scale-105 shadow-[0_0_28px_rgba(96,239,255,0.5)]'
+                    ? 'opacity-35 cursor-not-allowed bg-[#1A1614]'
+                    : 'bg-[#141110] hover:border-[#DFC5A0] shadow-candle'
                 }`}
               >
-                <Camera className="w-8 h-8 text-white drop-shadow" />
+                <span className="w-full h-full rounded-full bg-[#F5EFE6] hover:bg-[#DFC5A0] flex items-center justify-center text-[#0C0A09] transition-colors">
+                  <Camera className="w-6 h-6" strokeWidth={1.5} />
+                </span>
               </button>
 
-              {/* Refresh / Re-align Camera */}
               <button
                 onClick={startCamera}
-                title="Refresh Camera"
-                className="p-3.5 rounded-full bg-[#131b3f]/85 hover:bg-[#341669] text-[#60efff] hover:text-white border border-[#60efff]/30 transition-all shadow-[0_0_14px_rgba(96,239,255,0.18)]"
+                title="Reset Viewfinder"
+                className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full bg-[#141110] hover:bg-[#1F1A17] text-[#DFC5A0] border border-[#C9A97E]/25 transition-all active:scale-95"
               >
-                <RefreshCw className="w-5 h-5" />
+                <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
-            <p className="text-[11px] text-[#a5b4fc] mt-3 font-medium">
-              Tap shutter to freeze this moment in database
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#7D7268] mt-4">
+              Press shutter to develop this frame
             </p>
           </div>
         ) : (
-          /* CAPTURED REVIEW & CAPTION SAVE FORM */
-          <div className="w-full mt-6 space-y-4">
-            {/* Frame Style selector */}
+          /* Post-Capture Inscription & Styling */
+          <div className="w-full mt-6 space-y-5">
+            {/* Frame Stock */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-[#d8f6ff] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#60efff]" />
-                  Keepsake Frame
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#C9A97E] flex items-center gap-1.5">
+                  <Aperture className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  Print Finish
                 </span>
-                <span className="text-[11px] text-[#a5b4fc] capitalize">{selectedFrame} style</span>
+                <span className="text-[11px] font-serif italic text-[#9E9388] capitalize">
+                  {selectedFrame}
+                </span>
               </div>
-              <div className="flex items-center space-x-2 overflow-x-auto pb-1 scrollbar-none">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
                 {(['polaroid', 'blush', 'film', 'classic'] as FrameStyle[]).map((frame) => (
                   <button
                     key={frame}
                     onClick={() => setSelectedFrame(frame)}
-                    className={`text-xs px-3.5 py-1 rounded-full font-medium transition-all capitalize ${
+                    className={`text-[10px] tracking-[0.14em] uppercase px-3.5 py-1.5 rounded-full transition-all ${
                       selectedFrame === frame
-                        ? 'bg-gradient-to-r from-[#59c3ff] to-[#6b5bff] text-white shadow-[0_0_12px_rgba(89,195,255,0.4)]'
-                        : 'bg-[#131b3f]/80 text-[#d8f6ff]/80 border border-[#6b5bff]/30 hover:bg-[#341669]'
+                        ? 'bg-[#F5EFE6] text-[#0C0A09] font-medium'
+                        : 'bg-[#141110] text-[#9E9388] border border-[#C9A97E]/15 hover:text-[#F5EFE6]'
                     }`}
                   >
                     {frame}
@@ -395,80 +417,79 @@ export const CameraPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Filter selection for captured photo */}
+            {/* Film Tone */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-[#d8f6ff] flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-[#c084fc]" />
-                  Color Mood
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#C9A97E] flex items-center gap-1.5">
+                  <Sliders className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  Film Grade
                 </span>
-                <span className="text-[11px] text-[#a5b4fc] capitalize">{selectedFilter} tone</span>
+                <span className="text-[11px] font-serif italic text-[#9E9388]">
+                  {FILTER_LABELS[selectedFilter]}
+                </span>
               </div>
-              <div className="flex items-center space-x-2 overflow-x-auto pb-1 scrollbar-none">
-                {(['rose', 'warm', 'normal', 'vintage', 'bw'] as FilterType[]).map((filter) => (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                {(['warm', 'rose', 'normal', 'vintage', 'bw'] as FilterType[]).map((filter) => (
                   <button
                     key={filter}
                     onClick={() => setSelectedFilter(filter)}
-                    className={`text-xs px-3.5 py-1 rounded-full font-medium transition-all capitalize ${
+                    className={`text-[10px] tracking-[0.14em] uppercase px-3.5 py-1.5 rounded-full transition-all whitespace-nowrap ${
                       selectedFilter === filter
-                        ? 'bg-gradient-to-r from-[#6b5bff] to-[#a855f7] text-white shadow-[0_0_12px_rgba(168,85,247,0.45)]'
-                        : 'bg-[#131b3f]/80 text-[#d8f6ff]/80 border border-[#6b5bff]/30 hover:bg-[#341669]'
+                        ? 'bg-[#C9A97E]/20 text-[#DFC5A0] border border-[#C9A97E]/45'
+                        : 'bg-[#141110] text-[#9E9388] border border-[#C9A97E]/15 hover:text-[#F5EFE6]'
                     }`}
                   >
-                    {filter === 'normal' ? 'Natural' : filter}
+                    {FILTER_LABELS[filter]}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Mood Emoji Picker */}
+            {/* Discreet Seal Mark */}
             <div>
-              <label className="text-xs font-semibold text-[#d8f6ff] mb-1.5 flex items-center gap-1.5">
-                <Smile className="w-3.5 h-3.5 text-[#5eead4]" />
-                Mood Stamp
+              <label className="text-[10px] uppercase tracking-[0.2em] text-[#C9A97E] mb-2 block">
+                Marginalia Mark
               </label>
-              <div className="flex items-center space-x-2 overflow-x-auto pb-1 scrollbar-none">
-                {MOOD_EMOJIS.map((emoji) => (
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                {MOOD_MARKS.map((mark) => (
                   <button
-                    key={emoji}
-                    onClick={() => setSelectedEmoji(emoji)}
-                    className={`text-lg p-2 rounded-xl transition-all ${
-                      selectedEmoji === emoji
-                        ? 'bg-[#341669] ring-2 ring-[#60efff] scale-110 shadow-[0_0_12px_rgba(96,239,255,0.4)]'
-                        : 'bg-[#060919]/80 border border-[#6b5bff]/25 hover:bg-[#131b3f]'
+                    key={mark}
+                    onClick={() => setSelectedEmoji(mark)}
+                    className={`text-base w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                      selectedEmoji === mark
+                        ? 'bg-[#C9A97E]/20 border border-[#DFC5A0]/60 scale-105'
+                        : 'bg-[#141110] border border-[#C9A97E]/15 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    {emoji}
+                    {mark}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Caption Textarea */}
+            {/* Handwritten Note Input */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-[#d8f6ff]">
-                  Sweet Note / Caption
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-[10px] uppercase tracking-[0.2em] text-[#C9A97E]">
+                  Inscription
                 </label>
-                <span className="text-[11px] text-[#818cf8] font-mono">
-                  {nowFormatted}
-                </span>
+                <span className="text-[10px] text-[#7D7268] font-mono">{nowFormatted}</span>
               </div>
               <textarea
                 rows={3}
-                placeholder="Write a sweet thought for this moment (e.g. Can't stop smiling when I look at you...)"
+                placeholder="Write a quiet note for the back of this print..."
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                className="w-full p-3 text-sm rounded-2xl bg-[#060919]/85 border border-[#6b5bff]/35 focus:outline-none focus:border-[#60efff] focus:ring-1 focus:ring-[#60efff]/60 transition-all font-sans text-[#f3e8ff] placeholder:text-[#818cf8]/55"
+                className="w-full p-3.5 text-base sm:text-sm rounded-xl bg-[#0C0A09]/85 border border-[#C9A97E]/20 focus:outline-none focus:border-[#C9A97E]/55 transition-all font-light text-[#F5EFE6] placeholder:text-[#7D7268]"
               />
             </div>
 
-            {/* Action Buttons: Retake & Save */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
+            {/* Action Row */}
+            <div className="pt-1 flex flex-col sm:flex-row items-center gap-3">
               <button
                 onClick={handleRetake}
                 disabled={isSaving}
-                className="w-full sm:w-1/3 py-2.5 rounded-full border border-[#60efff]/30 bg-[#060919]/80 text-[#d8f6ff] hover:bg-[#131b3f] font-medium text-xs sm:text-sm transition-all"
+                className="w-full sm:w-1/3 min-h-[48px] py-3 rounded-full border border-[#C9A97E]/25 bg-transparent text-[#CFC4B6] hover:text-[#F5EFE6] hover:bg-[#F5EFE6]/[0.04] text-[11px] uppercase tracking-[0.16em] transition-all"
               >
                 Retake
               </button>
@@ -476,42 +497,35 @@ export const CameraPage: React.FC = () => {
               <button
                 onClick={handleSaveSnap}
                 disabled={isSaving}
-                className="w-full sm:w-2/3 py-2.5 rounded-full bg-gradient-to-r from-[#59c3ff] via-[#6b5bff] to-[#a855f7] text-white font-semibold text-xs sm:text-sm shadow-[0_0_20px_rgba(89,195,255,0.35)] hover:shadow-[0_0_28px_rgba(168,85,247,0.55)] transition-all flex items-center justify-center space-x-2 hover:brightness-110 active:scale-95"
+                className="w-full sm:w-2/3 min-h-[48px] py-3 rounded-full bg-[#F5EFE6] hover:bg-[#DFC5A0] text-[#0C0A09] font-medium text-[11px] uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
               >
-                {isSaving ? (
-                  <span>Saving to Database...</span>
-                ) : (
-                  <>
-                    <Heart className="w-4 h-4 fill-white" />
-                    <span>Save Snap to Database</span>
-                  </>
-                )}
+                <span>{isSaving ? 'Developing...' : 'Preserve in Polaroids'}</span>
               </button>
             </div>
 
-            {/* Success Celebration & Quick Navigation */}
+            {/* Success Confirmation */}
             {saveSuccess && (
-              <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-[#064e3b]/80 via-[#0b112c]/90 to-[#341669]/80 border border-[#5eead4]/40 text-center animate-fade-in">
-                <div className="flex items-center justify-center space-x-1.5 text-[#d8f6ff] font-semibold text-sm mb-1">
-                  <Check className="w-4 h-4 text-[#5eead4]" />
-                  <span>Snap Saved to Persistent Database!</span>
+              <div className="mt-4 p-5 rounded-xl bg-[#161B18]/90 border border-[#7E9686]/35 text-center animate-fade-in">
+                <div className="flex items-center justify-center gap-2 text-[#E8DFD3] text-xs uppercase tracking-[0.18em] mb-1.5">
+                  <Check className="w-4 h-4 text-[#A3B5A8]" strokeWidth={1.6} />
+                  <span>Print Preserved</span>
                 </div>
-                <p className="text-xs text-[#d8b4fe]/85 mb-3">
-                  This photo and note are permanently preserved in IndexedDB.
+                <p className="text-xs font-serif italic text-[#A69A8E] mb-4">
+                  Kept privately in your local archive.
                 </p>
                 <div className="flex items-center justify-center gap-3">
                   <button
                     onClick={() => setActiveTab('snaps')}
-                    className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#59c3ff] to-[#6b5bff] text-white text-xs font-semibold hover:brightness-110 transition-all flex items-center space-x-1 shadow-[0_0_14px_rgba(89,195,255,0.35)]"
+                    className="px-4 py-2 rounded-full bg-[#F5EFE6] hover:bg-[#DFC5A0] text-[#0C0A09] text-[10px] uppercase tracking-[0.16em] font-medium transition-colors flex items-center gap-1.5"
                   >
-                    <span>View All Taken Photos</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-white" />
+                    <span>View Polaroids</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
                   </button>
                   <button
                     onClick={handleRetake}
-                    className="px-4 py-1.5 rounded-full bg-[#060919]/85 text-[#d8f6ff] border border-[#60efff]/30 text-xs font-medium hover:bg-[#131b3f] transition-all"
+                    className="px-4 py-2 rounded-full border border-[#C9A97E]/25 text-[#E8DFD3] text-[10px] uppercase tracking-[0.16em] hover:bg-[#F5EFE6]/[0.05] transition-colors"
                   >
-                    Take Another
+                    Capture Another
                   </button>
                 </div>
               </div>

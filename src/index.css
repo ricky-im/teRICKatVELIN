@@ -5,64 +5,177 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     color-scheme: dark;
+    background-color: #0C0A09;
   }
 
   body {
-    background-color: #060919;
-    background-image:
-      radial-gradient(at 15% 15%, rgba(89, 195, 255, 0.16) 0px, transparent 52%),
-      radial-gradient(at 85% 20%, rgba(168, 85, 247, 0.18) 0px, transparent 52%),
-      radial-gradient(at 50% 80%, rgba(107, 91, 255, 0.18) 0px, transparent 58%),
-      radial-gradient(at 15% 90%, rgba(20, 184, 166, 0.12) 0px, transparent 50%),
-      linear-gradient(to bottom, #02030a 0%, #060919 45%, #0b112c 100%);
-    background-attachment: fixed;
-    color: #F3E8FF;
+    background-color: #0C0A09;
+    color: #F5EFE6;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.005em;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
   }
 }
 
-/* Custom scrollbar with Bibble Tulip cyan-blue & violet tones */
+/* iOS-safe fixed ambient atmospheric canvas (avoids janky background-attachment: fixed on Safari) */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #0C0A09;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 18% 12%, rgba(201, 169, 126, 0.055) 0px, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 84% 24%, rgba(139, 74, 82, 0.06) 0px, transparent 58%),
+    radial-gradient(ellipse 75% 60% at 50% 88%, rgba(82, 38, 44, 0.07) 0px, transparent 65%),
+    linear-gradient(180deg, #090807 0%, #0C0A09 42%, #110E0C 100%);
+}
+
+/* Whisper-thin Champagne & Espresso Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #060919;
+  background: #0C0A09;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #60EFFF, #6B5BFF, #A855F7);
+  background: rgba(201, 169, 126, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #59C3FF, #818CF8, #C084FC);
+  background: rgba(201, 169, 126, 0.5);
 }
 
-/* Bioluminescent Night-Garden Polaroid Frame */
-.polaroid-frame {
-  background: rgba(11, 17, 44, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* Hide utility scrollbars cleanly + smooth iOS momentum scrolling */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* 35mm Analog Film Grain Overlay */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.036;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Subtle Cinematic Corner Vignette */
+.cinematic-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(
+    ellipse 85% 85% at 50% 45%,
+    transparent 52%,
+    rgba(6, 5, 4, 0.52) 100%
+  );
+}
+
+/* Quiet Luxury Glass Surface */
+.luxury-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 20, 18, 0.78) 0%,
+    rgba(16, 13, 12, 0.88) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(201, 169, 126, 0.14);
   box-shadow:
-    0 16px 36px -6px rgba(2, 3, 10, 0.65),
-    0 0 24px -4px rgba(107, 91, 255, 0.2),
-    inset 0 1px 1px rgba(216, 246, 255, 0.15);
-  border: 1px solid rgba(96, 239, 255, 0.22);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    0 24px 60px -15px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(245, 239, 230, 0.06);
 }
 
-.polaroid-frame:hover {
-  border-color: rgba(96, 239, 255, 0.5);
+.luxury-panel-hover {
+  transition: border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.luxury-panel-hover:hover {
+  border-color: rgba(201, 169, 126, 0.32);
   box-shadow:
-    0 24px 48px -6px rgba(2, 3, 10, 0.8),
-    0 0 32px -4px rgba(96, 239, 255, 0.3),
-    0 0 20px -4px rgba(168, 85, 247, 0.25);
+    0 32px 72px -12px rgba(0, 0, 0, 0.88),
+    0 0 40px -14px rgba(201, 169, 126, 0.14),
+    inset 0 1px 0 rgba(245, 239, 230, 0.09);
 }
 
-/* Mobile safe area padding for floating bottom bar */
+/* Tactile Archival Cotton-Paper Polaroid Frame (Resting on Dark Linen) */
+.polaroid-paper {
+  background: linear-gradient(175deg, #F6F0E6 0%, #EDE4D6 100%);
+  border: 1px solid rgba(255, 250, 240, 0.55);
+  box-shadow:
+    0 26px 56px -14px rgba(0, 0, 0, 0.85),
+    0 6px 18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.polaroid-paper:hover {
+  box-shadow:
+    0 34px 68px -12px rgba(0, 0, 0, 0.92),
+    0 0 36px -10px rgba(201, 169, 126, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Warm Cinematic Photo Treatment */
+.cinema-photo {
+  filter: contrast(1.03) saturate(0.93) sepia(0.06);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
+}
+
+.group:hover .cinema-photo,
+.group\/img:hover .cinema-photo {
+  filter: contrast(1.05) saturate(1.0) sepia(0.03);
+}
+
+/* Editorial Hairline Divider */
+.hairline-gold {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(201, 169, 126, 0.35) 50%,
+    transparent 100%
+  );
+}
+
+/* iPhone / iPad Safe Area Helpers */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 .pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 1.25rem);
+  padding-bottom: env(safe-area-inset-bottom, 1rem);
+}
+
+.bottom-safe-dock {
+  bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
+}
+
+.bottom-safe-toast {
+  bottom: calc(max(0.75rem, env(safe-area-inset-bottom, 0px)) + 4.25rem);
 }

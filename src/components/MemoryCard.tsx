@@ -1,5 +1,15 @@
-import React, { useState } from 'react';
-import { Calendar, MapPin, Tag, ChevronLeft, ChevronRight, Maximize2, Trash2, Edit3, Star, Sparkles, ChevronDown, ChevronUp, Play, Video } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Trash2,
+  Edit3,
+  ChevronDown,
+  ChevronUp,
+  Play,
+  Film,
+} from 'lucide-react';
 import { Memory } from '../types';
 import { useKeepsake } from '../context/KeepsakeContext';
 import { isVideoUrl } from '../utils/mediaHelper';
@@ -13,12 +23,17 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
   const { openLightbox, isAdminUnlocked, deleteMemory } = useKeepsake();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const didSwipe = useRef<boolean>(false);
 
   const isBig = memory.importance !== 'ordinary';
 
-  const photos = memory.photos && memory.photos.length > 0
-    ? memory.photos
-    : ['https://images.unsplash.com/photo-1520763185298-1b434c919102?q=80&w=1200&auto=format&fit=crop'];
+  const photos =
+    memory.photos && memory.photos.length > 0
+      ? memory.photos
+      : [
+          'https://images.unsplash.com/photo-1520763185298-1b434c919102?q=80&w=1200&auto=format&fit=crop',
+        ];
 
   const currentMedia = photos[activePhotoIdx] || photos[0];
   const isCurrentVideo = isVideoUrl(currentMedia);
@@ -34,140 +49,157 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
   };
 
   const handleOpenPhoto = () => {
+    if (didSwipe.current) {
+      didSwipe.current = false;
+      return;
+    }
     openLightbox(photos, activePhotoIdx, memory.title, memory.description);
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (photos.length <= 1) return;
+    touchStartX.current = e.touches[0].clientX;
+    didSwipe.current = false;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (photos.length <= 1 || touchStartX.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(deltaX) > 42) {
+      didSwipe.current = true;
+      if (deltaX < 0) {
+        setActivePhotoIdx((prev) => (prev + 1) % photos.length);
+      } else {
+        setActivePhotoIdx((prev) => (prev - 1 + photos.length) % photos.length);
+      }
+    }
+  };
+
+  const formatFrameIndex = (num: number) => String(num).padStart(2, '0');
+
   // =========================================================================
-  // 1. BIG MOMENT (CINEMATIC PHOTO & VIDEO SHOWCASE, SPANS FULL WIDTH)
+  // 1. MILESTONE — FULL-WIDTH CINEMA EDITORIAL SPREAD
   // =========================================================================
   if (isBig) {
     return (
-      <article className="col-span-1 sm:col-span-2 lg:col-span-3 group relative bg-[#0b112c]/85 backdrop-blur-xl rounded-3xl p-4 sm:p-7 shadow-polaroid hover:shadow-polaroid-hover transition-all duration-300 border border-[#60efff]/25 hover:border-[#60efff]/60 overflow-hidden">
-        {/* Bioluminescent Tulip Glow Corner Aura */}
-        <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-[#60efff]/20 via-[#a855f7]/15 to-transparent rounded-bl-full pointer-events-none" />
+      <article className="col-span-1 sm:col-span-2 lg:col-span-3 group relative luxury-panel luxury-panel-hover rounded-2xl p-5 sm:p-8 lg:p-10 overflow-hidden">
+        {/* Subtle Candlelight Top-Right Ambient Sheen */}
+        <div
+          className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-radial pointer-events-none opacity-40"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(201,169,126,0.12) 0%, rgba(139,74,82,0.06) 50%, transparent 72%)',
+          }}
+        />
 
-        {/* Top Header: Badge, Date, Location & Title */}
+        {/* Editorial Metadata Eyebrow */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 relative z-10">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {/* Big Moment Badge */}
-            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#060919]/90 text-white text-xs font-semibold shadow-[0_0_14px_rgba(96,239,255,0.25)] border border-[#60efff]/40">
-              <Star className="w-3.5 h-3.5 text-[#fef08a] fill-[#fef08a]" />
-              <span className="bg-gradient-to-r from-[#60efff] via-[#59c3ff] to-[#c084fc] bg-clip-text text-transparent">
-                Big Moment
-              </span>
-            </span>
-
-            {/* Date Pill */}
-            <span className="flex items-center gap-1.5 bg-[#341669]/70 text-[#f3e8ff] px-3 py-1 rounded-full font-medium border border-[#a855f7]/35">
-              <Calendar className="w-3.5 h-3.5 text-[#c084fc]" />
-              {memory.date}
-            </span>
-
-            {/* Location Pill */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] sm:text-[11px] uppercase tracking-[0.22em]">
+            <span className="text-[#DFC5A0] font-medium">Milestone</span>
+            <span className="text-[#C9A97E]/35">·</span>
+            <span className="text-[#CFC4B6]">{memory.date}</span>
             {memory.location && (
-              <span className="flex items-center gap-1.5 bg-[#064e3b]/60 text-[#d8f6ff] px-3 py-1 rounded-full font-medium border border-[#5eead4]/35">
-                <MapPin className="w-3.5 h-3.5 text-[#5eead4]" />
-                {memory.location}
-              </span>
+              <>
+                <span className="text-[#C9A97E]/35 hidden sm:inline">·</span>
+                <span className="text-[#9E9388] hidden sm:inline">{memory.location}</span>
+              </>
             )}
           </div>
 
-          {/* Mood Emoji */}
-          {memory.moodEmoji && (
-            <div className="w-8 h-8 rounded-full bg-[#131b3f] border border-[#60efff]/30 flex items-center justify-center text-sm shadow-xs">
-              {memory.moodEmoji}
-            </div>
+          {photos.length > 1 && (
+            <span className="font-mono text-[10px] tracking-[0.2em] text-[#9E9388]">
+              {formatFrameIndex(activePhotoIdx + 1)} / {formatFrameIndex(photos.length)}
+            </span>
           )}
         </div>
 
-        {/* Title */}
-        <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#d8f6ff] leading-snug tracking-tight mb-4 relative z-10">
+        {/* Display Editorial Title */}
+        <h3 className="font-serif text-2xl sm:text-4xl lg:text-[2.65rem] font-light text-[#F5EFE6] leading-[1.15] tracking-[-0.01em] mb-2 relative z-10">
           {memory.title}
         </h3>
+        {memory.location && (
+          <p className="text-[11px] uppercase tracking-[0.18em] text-[#9E9388] mb-5 sm:hidden relative z-10">
+            {memory.location}
+          </p>
+        )}
 
-        {/* MEDIA-FIRST CENTERPIECE */}
-        <div className="relative w-full z-10">
+        {/* Widescreen Cinema Media Stage (Swipeable on iPhone & iPad) */}
+        <div className="relative w-full z-10 mt-4 sm:mt-5">
           <div
             onClick={handleOpenPhoto}
-            className="relative w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-[21/10] rounded-2xl overflow-hidden bg-[#02030a] cursor-pointer shadow-lg group/img border border-[#60efff]/25 flex items-center justify-center"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative w-full aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/10] rounded-xl overflow-hidden bg-[#080706] cursor-pointer group/img border border-[#C9A97E]/15 flex items-center justify-center"
           >
             {isCurrentVideo ? (
-              <div className="relative w-full h-full flex items-center justify-center bg-black">
+              <div className="relative w-full h-full flex items-center justify-center bg-[#080706]">
                 <video
                   src={currentMedia}
                   playsInline
                   muted
                   loop
                   autoPlay
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover cinema-photo"
                 />
 
-                {/* Big Video Indicator & Play Button Overlay */}
-                <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover/img:bg-black/15 transition-colors pointer-events-none">
-                  <div className="w-16 h-16 rounded-full bg-[#0b112c]/85 border border-[#60efff]/50 backdrop-blur-md flex items-center justify-center text-white shadow-[0_0_24px_rgba(96,239,255,0.45)] group-hover/img:scale-110 transition-transform">
-                    <Play className="w-7 h-7 ml-1 text-[#60efff] fill-[#60efff]" />
+                {/* Minimal Cinema Play Overlay */}
+                <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover/img:bg-black/10 transition-colors pointer-events-none">
+                  <div className="w-14 h-14 rounded-full bg-[#0C0A09]/70 border border-[#DFC5A0]/45 backdrop-blur-md flex items-center justify-center text-[#F5EFE6] group-hover/img:scale-105 transition-transform duration-500">
+                    <Play className="w-5 h-5 ml-0.5 fill-[#F5EFE6]" strokeWidth={1.4} />
                   </div>
                 </div>
 
-                <div className="absolute top-3 left-3 flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#060919]/85 backdrop-blur-md text-[#d8f6ff] text-xs font-semibold shadow border border-[#60efff]/35">
-                  <Video className="w-3.5 h-3.5 text-[#60efff]" />
-                  <span>Video Clip</span>
+                <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0C0A09]/75 backdrop-blur-md text-[#E8DFD3] text-[10px] tracking-[0.2em] uppercase border border-[#C9A97E]/25">
+                  <Film className="w-3 h-3 text-[#DFC5A0]" strokeWidth={1.5} />
+                  <span>Motion Film</span>
                 </div>
               </div>
             ) : (
               <img
                 src={currentMedia}
-                alt={`${memory.title} - photo ${activePhotoIdx + 1}`}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/img:scale-105"
+                alt={`${memory.title} — frame ${activePhotoIdx + 1}`}
+                className="w-full h-full object-cover cinema-photo group-hover/img:scale-[1.03]"
                 loading="lazy"
               />
             )}
 
-            {/* Subtle cinematic gradient vignette */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#02030a]/75 via-transparent to-transparent opacity-45 group-hover/img:opacity-25 transition-opacity pointer-events-none" />
+            {/* Soft Film Vignette */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#080706]/65 via-transparent to-[#080706]/15 opacity-60 group-hover/img:opacity-35 transition-opacity duration-500 pointer-events-none" />
 
-            {/* Expand Fullscreen Button */}
+            {/* Fullscreen Screening Button (visible on touch & hover) */}
             <button
               onClick={handleOpenPhoto}
-              title="View Fullscreen"
-              className="absolute top-3 right-3 p-2.5 rounded-full bg-[#060919]/75 text-[#60efff] border border-[#60efff]/30 backdrop-blur-md opacity-0 group-hover/img:opacity-100 transition-opacity hover:bg-[#341669] shadow-md z-10"
+              title="Open Screening View"
+              className="absolute top-3 right-3 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full bg-[#0C0A09]/65 text-[#E8DFD3] border border-[#C9A97E]/25 backdrop-blur-md opacity-90 lg:opacity-0 lg:group-hover/img:opacity-100 transition-all duration-300 hover:bg-[#1A1614] hover:border-[#DFC5A0]/50 z-10"
             >
-              <Maximize2 className="w-4 h-4" />
+              <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
 
-            {/* Carousel navigation buttons */}
+            {/* Touch-Friendly Carousel Arrows */}
             {photos.length > 1 && (
               <>
                 <button
                   onClick={handlePrevPhoto}
-                  title="Previous item"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-[#060919]/80 hover:bg-[#341669] text-[#d8f6ff] border border-[#60efff]/35 shadow-lg backdrop-blur-sm transition-all z-10"
+                  title="Previous frame"
+                  className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-[#0C0A09]/65 hover:bg-[#1A1614] text-[#F5EFE6] border border-[#C9A97E]/25 backdrop-blur-md transition-all opacity-90 lg:opacity-0 lg:group-hover/img:opacity-100 active:scale-95 z-10"
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
                 </button>
                 <button
                   onClick={handleNextPhoto}
-                  title="Next item"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-[#060919]/80 hover:bg-[#341669] text-[#d8f6ff] border border-[#60efff]/35 shadow-lg backdrop-blur-sm transition-all z-10"
+                  title="Next frame"
+                  className="absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-[#0C0A09]/65 hover:bg-[#1A1614] text-[#F5EFE6] border border-[#C9A97E]/25 backdrop-blur-md transition-all opacity-90 lg:opacity-0 lg:group-hover/img:opacity-100 active:scale-95 z-10"
                 >
-                  <ChevronRight className="w-5 h-5" />
+                  <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </>
             )}
-
-            {/* Items count pill */}
-            {photos.length > 1 && (
-              <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#060919]/85 text-[#f3e8ff] text-xs font-semibold backdrop-blur-xs flex items-center gap-1.5 border border-[#60efff]/30 shadow-sm z-10">
-                <span className="text-[#60efff]">{activePhotoIdx + 1}</span>
-                <span className="opacity-50">/</span>
-                <span>{photos.length} items</span>
-              </div>
-            )}
           </div>
 
-          {/* Thumbnail Strip for Multi-Media Albums */}
+          {/* Contact Sheet Thumbnail Strip */}
           {photos.length > 1 && (
-            <div className="flex items-center gap-2.5 mt-3 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex items-center gap-2.5 mt-3.5 overflow-x-auto pb-1 scrollbar-none">
               {photos.map((item, idx) => {
                 const itemIsVideo = isVideoUrl(item);
                 return (
@@ -177,18 +209,22 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
                       e.stopPropagation();
                       setActivePhotoIdx(idx);
                     }}
-                    className={`relative flex-shrink-0 w-16 h-14 sm:w-20 sm:h-16 rounded-xl overflow-hidden border-2 transition-all bg-[#02030a] ${
+                    className={`relative flex-shrink-0 w-16 h-12 sm:w-20 sm:h-14 rounded-lg overflow-hidden border transition-all duration-300 bg-[#080706] ${
                       idx === activePhotoIdx
-                        ? 'border-[#60efff] scale-105 shadow-[0_0_12px_rgba(96,239,255,0.45)]'
-                        : 'border-transparent opacity-60 hover:opacity-100'
+                        ? 'border-[#DFC5A0] opacity-100'
+                        : 'border-[#C9A97E]/15 opacity-45 hover:opacity-85'
                     }`}
                   >
                     {itemIsVideo ? (
-                      <div className="w-full h-full flex items-center justify-center bg-[#060919] text-[#60efff]">
-                        <Video className="w-5 h-5" />
+                      <div className="w-full h-full flex items-center justify-center bg-[#120F0D] text-[#DFC5A0]">
+                        <Film className="w-4 h-4" strokeWidth={1.5} />
                       </div>
                     ) : (
-                      <img src={item} alt="Thumb" className="w-full h-full object-cover" />
+                      <img
+                        src={item}
+                        alt="Contact sheet frame"
+                        className="w-full h-full object-cover cinema-photo"
+                      />
                     )}
                   </button>
                 );
@@ -197,58 +233,63 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
           )}
         </div>
 
-        {/* Story note */}
-        <div className="mt-4 pt-3 border-t border-[#6b5bff]/25 relative z-10">
-          <div className="relative pl-4 border-l-2 border-[#60efff]/80">
-            <p className={`text-[#e9d5ff]/90 font-sans leading-relaxed text-sm sm:text-base font-normal whitespace-pre-line ${!isExpanded ? 'line-clamp-2' : ''}`}>
+        {/* Intimate Letter Excerpt */}
+        <div className="mt-6 pt-5 border-t border-[#C9A97E]/15 relative z-10">
+          <div className="relative pl-5 border-l border-[#C9A97E]/45 max-w-3xl">
+            <p
+              className={`text-[#D8CFC4] font-light leading-[1.85] text-sm sm:text-[15px] whitespace-pre-line ${
+                !isExpanded ? 'line-clamp-3' : ''
+              }`}
+            >
               {memory.description}
             </p>
           </div>
 
-          {memory.description.length > 140 && (
+          {memory.description.length > 160 && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="mt-2 text-xs font-semibold text-[#60efff] hover:text-white flex items-center space-x-1"
+              className="mt-3 ml-5 text-[11px] uppercase tracking-[0.18em] text-[#C9A97E] hover:text-[#F5EFE6] inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>{isExpanded ? 'Show less' : 'Read full love note'}</span>
-              {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              <span>{isExpanded ? 'Close note' : 'Read full letter'}</span>
+              {isExpanded ? (
+                <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.5} />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
+              )}
             </button>
           )}
         </div>
 
-        {/* Footer: Tags & Admin controls */}
-        <div className="mt-4 pt-3 border-t border-[#6b5bff]/25 flex flex-wrap items-center justify-between gap-2 relative z-10">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Tag className="w-3.5 h-3.5 text-[#a855f7] mr-0.5" />
+        {/* Quiet Footer: Tags & Atelier Controls */}
+        <div className="mt-6 pt-4 border-t border-[#C9A97E]/15 flex flex-wrap items-center justify-between gap-3 relative z-10">
+          <div className="flex flex-wrap items-center gap-2">
             {memory.tags.map((tag, i) => (
               <span
                 key={i}
-                className="text-xs px-2.5 py-0.5 rounded-full bg-[#131b3f]/90 hover:bg-[#341669] text-[#d8f6ff] border border-[#60efff]/25 transition-colors"
+                className="text-[10px] tracking-[0.14em] uppercase px-2.5 py-1 rounded-full bg-[#1A1614]/80 text-[#A69A8E] border border-[#C9A97E]/15"
               >
-                #{tag}
+                {tag}
               </span>
             ))}
           </div>
 
           {isAdminUnlocked && (
-            <div className="flex items-center space-x-2 ml-auto">
+            <div className="flex items-center gap-1.5 ml-auto">
               {onEdit && (
                 <button
                   onClick={() => onEdit(memory)}
-                  title="Edit Memory"
-                  className="p-1.5 text-[#a5b4fc] hover:text-[#60efff] hover:bg-white/10 rounded-lg transition-colors"
+                  title="Edit Chapter"
+                  className="p-2 text-[#9E9388] hover:text-[#DFC5A0] hover:bg-[#F5EFE6]/[0.05] rounded-full transition-colors"
                 >
-                  <Edit3 className="w-4 h-4" />
+                  <Edit3 className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               )}
               <button
-                onClick={() => {
-                  deleteMemory(memory.id);
-                }}
-                title="Move Memory to Trash (Soft Delete)"
-                className="p-1.5 text-[#a5b4fc] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                onClick={() => deleteMemory(memory.id)}
+                title="Move to Archive Trash"
+                className="p-2 text-[#9E9388] hover:text-[#C9969D] hover:bg-[#8B4A52]/15 rounded-full transition-colors"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           )}
@@ -258,169 +299,141 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
   }
 
   // =========================================================================
-  // 2. ORDINARY MOMENT (BIOLUMINESCENT NIGHT-GARDEN CARD)
+  // 2. QUIET DAY — INTIMATE ARCHIVAL FRAME CARD
   // =========================================================================
   return (
-    <article className="col-span-1 group relative bg-[#0b112c]/85 backdrop-blur-xl rounded-2xl p-3.5 sm:p-4 shadow-polaroid hover:shadow-polaroid-hover transition-all duration-300 border border-[#60efff]/25 hover:border-[#60efff]/60 flex flex-col justify-between h-full">
+    <article className="col-span-1 group relative luxury-panel luxury-panel-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between h-full">
       <div>
-        {/* PHOTO OR VIDEO DOMINATES THE CARD */}
+        {/* Photographic Centerpiece (Swipeable on iPhone & iPad) */}
         <div
           onClick={handleOpenPhoto}
-          className="relative w-full aspect-[4/3] sm:aspect-square rounded-xl overflow-hidden bg-[#02030a] cursor-pointer shadow-xs group/img border border-[#6b5bff]/30 flex items-center justify-center"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative w-full aspect-[4/3.6] sm:aspect-[4/4.2] rounded-xl overflow-hidden bg-[#080706] cursor-pointer group/img border border-[#C9A97E]/15 flex items-center justify-center"
         >
           {isCurrentVideo ? (
-            <div className="relative w-full h-full flex items-center justify-center bg-black">
+            <div className="relative w-full h-full flex items-center justify-center bg-[#080706]">
               <video
                 src={currentMedia}
                 playsInline
                 muted
                 loop
                 autoPlay
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover cinema-photo"
               />
 
-              {/* Play Button Icon Overlay */}
               <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover/img:bg-black/10 transition-colors pointer-events-none">
-                <div className="w-11 h-11 rounded-full bg-[#0b112c]/85 border border-[#60efff]/45 flex items-center justify-center text-[#60efff] shadow-md group-hover/img:scale-110 transition-transform">
-                  <Play className="w-4 h-4 ml-0.5 text-[#60efff] fill-[#60efff]" />
+                <div className="w-10 h-10 rounded-full bg-[#0C0A09]/75 border border-[#DFC5A0]/45 flex items-center justify-center text-[#F5EFE6] group-hover/img:scale-105 transition-transform">
+                  <Play className="w-3.5 h-3.5 ml-0.5 fill-[#F5EFE6]" strokeWidth={1.5} />
                 </div>
               </div>
 
-              {/* Video Badge */}
-              <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#060919]/85 backdrop-blur-xs text-[10px] font-semibold text-[#d8f6ff] shadow-xs flex items-center gap-1 border border-[#60efff]/30 z-10">
-                <Video className="w-3 h-3 text-[#60efff]" />
-                <span>Video</span>
+              <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#0C0A09]/75 backdrop-blur-md text-[9px] uppercase tracking-[0.2em] text-[#DFC5A0] border border-[#C9A97E]/25 z-10">
+                Film
               </div>
             </div>
           ) : (
-            <>
-              <img
-                src={currentMedia}
-                alt={`${memory.title} - photo ${activePhotoIdx + 1}`}
-                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
-                loading="lazy"
-              />
-
-              {/* Sweet Ordinary Badge */}
-              <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#060919]/80 backdrop-blur-xs text-[10px] font-semibold text-[#d8f6ff] shadow-xs flex items-center gap-1 border border-[#60efff]/30 z-10">
-                <Sparkles className="w-3 h-3 text-[#60efff]" />
-                <span>Everyday Sweet</span>
-              </div>
-            </>
+            <img
+              src={currentMedia}
+              alt={`${memory.title} — frame ${activePhotoIdx + 1}`}
+              className="w-full h-full object-cover cinema-photo group-hover/img:scale-[1.04]"
+              loading="lazy"
+            />
           )}
 
-          {/* Fullscreen icon overlay */}
-          <div className="absolute inset-0 bg-[#060919]/30 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-            <span className="p-2 rounded-full bg-[#0b112c]/90 text-[#60efff] border border-[#60efff]/40 shadow">
-              <Maximize2 className="w-3.5 h-3.5" />
+          {/* Subtle Hover Screening Affordance */}
+          <div className="absolute inset-0 bg-[#0C0A09]/25 opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+            <span className="p-2.5 rounded-full bg-[#0C0A09]/80 text-[#DFC5A0] border border-[#C9A97E]/30 backdrop-blur-md">
+              <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} />
             </span>
           </div>
 
-          {/* Multi-Photo Carousel Controls */}
+          {/* Multi-Frame Carousel Controls (Visible on Touch Devices) */}
           {photos.length > 1 && (
             <>
               <button
                 onClick={handlePrevPhoto}
-                title="Previous photo/video"
-                className="absolute left-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-[#060919]/80 hover:bg-[#341669] text-[#d8f6ff] border border-[#60efff]/30 shadow-md backdrop-blur-xs transition-all opacity-0 group-hover:opacity-100 z-20"
+                title="Previous frame"
+                className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full bg-[#0C0A09]/65 hover:bg-[#1A1614] text-[#F5EFE6] border border-[#C9A97E]/25 backdrop-blur-sm transition-all opacity-90 lg:opacity-0 lg:group-hover:opacity-100 active:scale-95 z-20"
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
               <button
                 onClick={handleNextPhoto}
-                title="Next photo/video"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-[#060919]/80 hover:bg-[#341669] text-[#d8f6ff] border border-[#60efff]/30 shadow-md backdrop-blur-xs transition-all opacity-0 group-hover:opacity-100 z-20"
+                title="Next frame"
+                className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full bg-[#0C0A09]/65 hover:bg-[#1A1614] text-[#F5EFE6] border border-[#C9A97E]/25 backdrop-blur-sm transition-all opacity-90 lg:opacity-0 lg:group-hover:opacity-100 active:scale-95 z-20"
               >
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
+
+              <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#0C0A09]/75 text-[#E8DFD3] text-[9px] font-mono tracking-widest backdrop-blur-sm border border-[#C9A97E]/20 z-10">
+                {formatFrameIndex(activePhotoIdx + 1)}/{formatFrameIndex(photos.length)}
+              </div>
+
+              {/* Swipe Indicator Dots */}
+              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1 pointer-events-none z-10">
+                {photos.map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1 rounded-full transition-all ${
+                      i === activePhotoIdx ? 'bg-[#DFC5A0] w-3.5' : 'bg-[#F5EFE6]/45 w-1'
+                    }`}
+                  />
+                ))}
+              </div>
             </>
-          )}
-
-          {/* Multi-Photo Count Badge */}
-          {photos.length > 1 && (
-            <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#060919]/85 text-white text-[10px] font-bold backdrop-blur-xs flex items-center gap-1 border border-[#60efff]/25 z-10">
-              <span className="text-[#60efff]">{activePhotoIdx + 1}</span>
-              <span className="opacity-50">/</span>
-              <span>{photos.length}</span>
-            </div>
-          )}
-
-          {/* Dot indicators */}
-          {photos.length > 1 && (
-            <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center space-x-1 pointer-events-none z-10">
-              {photos.map((_, i) => (
-                <span
-                  key={i}
-                  className={`h-1 rounded-full transition-all ${
-                    i === activePhotoIdx ? 'bg-[#60efff] w-3' : 'bg-white/50 w-1'
-                  }`}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Mood Emoji */}
-          {memory.moodEmoji && photos.length <= 1 && (
-            <div className="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-full bg-[#060919]/90 flex items-center justify-center text-xs shadow-xs border border-[#60efff]/30 z-10">
-              {memory.moodEmoji}
-            </div>
           )}
         </div>
 
-        {/* Minimal text section: handwritten caption & title */}
-        <div className="mt-3 px-0.5">
-          <div className="flex items-center justify-between text-[11px] text-[#c084fc] mb-1">
-            <span className="font-semibold text-[#60efff]">{memory.date}</span>
+        {/* Quiet Editorial Captioning */}
+        <div className="mt-4 px-0.5">
+          <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-[#9E9388] mb-2">
+            <span className="text-[#C9A97E]">{memory.date}</span>
             {memory.location && (
-              <span className="truncate max-w-[120px] text-[#5eead4] text-[10px]">{memory.location}</span>
+              <span className="truncate max-w-[130px] text-[#7D7268]">{memory.location}</span>
             )}
           </div>
 
-          <h4 className="font-serif text-base sm:text-lg font-bold text-[#d8f6ff] leading-snug mb-1.5 line-clamp-1">
+          <h4 className="font-serif text-xl sm:text-[22px] font-normal text-[#F5EFE6] leading-snug mb-2 line-clamp-1">
             {memory.title}
           </h4>
 
-          {/* Handwritten Quote */}
-          <p className="font-handwriting text-lg sm:text-xl text-[#e9d5ff]/90 leading-snug line-clamp-2">
-            "{memory.description}"
+          <p className="font-serif italic text-[15px] text-[#CFC4B6]/85 leading-relaxed line-clamp-2">
+            &ldquo;{memory.description}&rdquo;
           </p>
         </div>
       </div>
 
-      {/* Footer: Tags & Admin controls */}
-      <div className="mt-3 pt-2 border-t border-[#6b5bff]/25 flex items-center justify-between text-xs text-[#c084fc]">
-        <div className="flex items-center gap-1 text-[10px]">
+      {/* Minimal Card Footer */}
+      <div className="mt-4 pt-3 border-t border-[#C9A97E]/15 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 overflow-hidden">
           {memory.tags.slice(0, 2).map((tag, i) => (
-            <span key={i} className="text-[#d8f6ff] bg-[#131b3f] border border-[#60efff]/20 px-2 py-0.5 rounded-full">
-              #{tag}
+            <span
+              key={i}
+              className="text-[9px] uppercase tracking-[0.14em] text-[#9E9388] bg-[#1A1614]/80 border border-[#C9A97E]/15 px-2 py-0.5 rounded-full truncate"
+            >
+              {tag}
             </span>
           ))}
-          {photos.length > 1 && (
-            <span className="text-[#5eead4] bg-[#064e3b]/60 border border-[#5eead4]/30 px-1.5 py-0.5 rounded-full font-mono text-[9px]">
-              {photos.length} items
-            </span>
-          )}
         </div>
 
         {isAdminUnlocked && (
-          <div className="flex items-center space-x-1">
+          <div className="flex items-center gap-1">
             {onEdit && (
               <button
                 onClick={() => onEdit(memory)}
-                title="Edit Memory"
-                className="p-1 text-[#a5b4fc] hover:text-[#60efff]"
+                title="Edit Chapter"
+                className="p-1 text-[#9E9388] hover:text-[#DFC5A0] transition-colors"
               >
-                <Edit3 className="w-3.5 h-3.5" />
+                <Edit3 className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
             )}
             <button
-              onClick={() => {
-                deleteMemory(memory.id);
-              }}
-              title="Move Memory to Trash (Soft Delete)"
-              className="p-1 text-[#a5b4fc] hover:text-rose-400"
+              onClick={() => deleteMemory(memory.id)}
+              title="Move to Archive Trash"
+              className="p-1 text-[#9E9388] hover:text-[#C9969D] transition-colors"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
           </div>
         )}

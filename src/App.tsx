@@ -50,43 +50,62 @@ const MainContent: React.FC = () => {
   }, [activeTab]);
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between selection:bg-rose-200 selection:text-rose-900">
-      {/* Floating Petals background effect */}
+    <div className="relative min-h-[100dvh] flex flex-col justify-between selection:bg-[#C9A97E]/30 selection:text-[#F5EFE6]">
+      {/* iOS-smooth Fixed Atmospheric Backdrop */}
+      <div className="ambient-backdrop" aria-hidden="true" />
+
+      {/* Subtle 35mm Analog Film Grain & Soft Cinematic Vignette */}
+      <div className="film-grain" aria-hidden="true" />
+      <div className="cinematic-vignette" aria-hidden="true" />
+
+      {/* Whisper-soft Candlelight Dust & Silk Petals */}
       <FloatingPetals />
 
-      {/* Navigation Bars */}
+      {/* Minimalist Top Bar & Floating Dock */}
       <Navbar />
 
-      {/* Main Page Content */}
-      <main className="relative z-10 flex-1">
-        {activeTab === 'home' && <Home />}
-        {activeTab === 'camera' && <CameraPage />}
-        {activeTab === 'snaps' && <SnapsGallery />}
-        {activeTab === 'admin' && <AdminStudio />}
+      {/* Main Page Content (offset matches fixed header height: h-12 / sm:h-14) */}
+      <main className="relative z-10 flex-1 pt-12 sm:pt-14 overflow-x-clip">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {activeTab === 'home' && <Home />}
+            {activeTab === 'camera' && <CameraPage />}
+            {activeTab === 'snaps' && <SnapsGallery />}
+            {activeTab === 'admin' && <AdminStudio />}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      {/* Global Lightbox Modal */}
+      {/* Global Darkroom Lightbox Modal */}
       <LightboxModal />
 
-      {/* Floating Soft Delete Undo Toast */}
+      {/* Refined Soft Delete Undo Toast */}
       <AnimatePresence>
         {undoToast && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-20 sm:bottom-24 left-1/2 -translate-x-1/2 z-50 flex items-center space-x-3 bg-deeppurple-950/95 text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-turquoise-400/40 backdrop-blur-md text-xs sm:text-sm font-medium"
+            exit={{ opacity: 0, y: 14, scale: 0.96 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed bottom-safe-toast left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 sm:gap-4 bg-[#141110]/95 text-[#F5EFE6] px-4 sm:px-5 py-3 rounded-full shadow-capsule border border-[#C9A97E]/25 backdrop-blur-xl text-xs tracking-wide max-w-[92vw]"
           >
-            <span>{undoToast.message}</span>
+            <span className="text-[#D8CFC4]">{undoToast.message}</span>
             <button
               onClick={undoToast.onUndo}
-              className="px-3 py-1 rounded-xl bg-turquoise-500 hover:bg-turquoise-400 text-deeppurple-950 font-bold transition-colors shadow-xs"
+              className="px-3.5 py-1 rounded-full bg-[#F5EFE6] hover:bg-[#DFC5A0] text-[#0C0A09] font-medium tracking-wider uppercase text-[10px] transition-colors"
             >
-              Undo
+              Restore
             </button>
             <button
               onClick={dismissUndoToast}
-              className="text-lavender-400 hover:text-white p-1 text-xs"
+              className="text-[#9E9388] hover:text-[#F5EFE6] transition-colors text-xs px-1"
+              aria-label="Dismiss notification"
             >
               ✕
             </button>

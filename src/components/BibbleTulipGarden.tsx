@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './BibbleTulipGarden.css';
 
-export type TulipTheme = 'bibble' | 'white' | 'pink';
+export type TulipTheme = 'bibble' | 'ivory';
 
 interface BibbleTulipGardenProps {
   theme?: TulipTheme;
@@ -10,68 +10,67 @@ interface BibbleTulipGardenProps {
 
 const THEME_PALETTES: Record<TulipTheme, string[]> = {
   bibble: ['#60efff', '#7dd3fc', '#818cf8', '#a855f7', '#d8b4fe'],
-  white: ['#ffffff', '#fef08a', '#e2e8f0', '#bae6fd'],
-  pink: ['#fecdd3', '#fb7185', '#f472b6', '#ffe4e6'],
+  ivory: ['#FDFBF7', '#EFE7DA', '#DFC5A0', '#C9A97E'],
 };
 
 const TULIP_CONFIGS = [
   {
     id: 1,
     className: 'tulip--1',
-    stemH: '45vmin',
+    stemH: '43vmin',
     tilt: '-11deg',
-    delay: '0.25s',
-    delaySec: 0.25,
-    scale: 0.92,
-    sparkles: 6,
+    delay: '0.3s',
+    delaySec: 0.3,
+    scale: 0.9,
+    sparkles: 5,
     hasLeftBase: true,
     hasRightBase: true,
   },
   {
     id: 2,
     className: 'tulip--2',
-    stemH: '55vmin',
+    stemH: '52vmin',
     tilt: '0deg',
     delay: '0s',
     delaySec: 0,
-    scale: 1.08,
-    sparkles: 8,
+    scale: 1.05,
+    sparkles: 6,
     hasLeftBase: true,
     hasRightBase: true,
   },
   {
     id: 3,
     className: 'tulip--3',
-    stemH: '47vmin',
+    stemH: '45vmin',
     tilt: '11deg',
-    delay: '0.35s',
-    delaySec: 0.35,
-    scale: 0.95,
-    sparkles: 6,
+    delay: '0.4s',
+    delaySec: 0.4,
+    scale: 0.92,
+    sparkles: 5,
     hasLeftBase: true,
     hasRightBase: true,
   },
   {
     id: 4,
     className: 'tulip--4',
-    stemH: '36vmin',
+    stemH: '34vmin',
     tilt: '-20deg',
-    delay: '0.55s',
-    delaySec: 0.55,
-    scale: 0.78,
-    sparkles: 4,
+    delay: '0.6s',
+    delaySec: 0.6,
+    scale: 0.76,
+    sparkles: 3,
     hasLeftBase: true,
     hasRightBase: false,
   },
   {
     id: 5,
     className: 'tulip--5',
-    stemH: '38vmin',
+    stemH: '36vmin',
     tilt: '19deg',
-    delay: '0.65s',
-    delaySec: 0.65,
-    scale: 0.8,
-    sparkles: 4,
+    delay: '0.7s',
+    delaySec: 0.7,
+    scale: 0.78,
+    sparkles: 3,
     hasLeftBase: false,
     hasRightBase: true,
   },
@@ -92,11 +91,11 @@ export const BibbleTulipGarden: React.FC<BibbleTulipGardenProps> = ({
     setIsLoaded(false);
     const timer = window.setTimeout(() => {
       setIsLoaded(true);
-    }, 80);
+    }, 90);
     return () => window.clearTimeout(timer);
   }, [replayKey]);
 
-  // Interactive Starfield & Bioluminescent Firefly Canvas
+  // Subtle Starlight & Warm Candlelight Bokeh Canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
@@ -115,17 +114,17 @@ export const BibbleTulipGarden: React.FC<BibbleTulipGardenProps> = ({
 
     window.addEventListener('resize', handleResize);
 
-    // Twinkling Stars
-    const stars = Array.from({ length: 85 }, () => ({
+    // Whisper-soft Starlight Dust
+    const stars = Array.from({ length: 58 }, () => ({
       x: Math.random() * width,
-      y: Math.random() * height * 0.78,
-      radius: Math.random() * 1.3 + 0.3,
-      alpha: Math.random() * 0.75 + 0.15,
-      twinkleSpeed: Math.random() * 0.018 + 0.005,
+      y: Math.random() * height * 0.74,
+      radius: Math.random() * 1.0 + 0.25,
+      alpha: Math.random() * 0.45 + 0.08,
+      twinkleSpeed: Math.random() * 0.011 + 0.004,
       phase: Math.random() * Math.PI * 2,
     }));
 
-    interface Firefly {
+    interface CandleMote {
       x: number;
       y: number;
       vx: number;
@@ -137,29 +136,29 @@ export const BibbleTulipGarden: React.FC<BibbleTulipGardenProps> = ({
       life: number | null;
     }
 
-    const createFirefly = (x?: number, y?: number, isBurst = false): Firefly => {
+    const createMote = (x?: number, y?: number, isBurst = false): CandleMote => {
       const palette = THEME_PALETTES[themeRef.current] || THEME_PALETTES.bibble;
       return {
         x: x ?? Math.random() * width,
-        y: y ?? height * 0.35 + Math.random() * (height * 0.65),
+        y: y ?? height * 0.3 + Math.random() * (height * 0.7),
         vx: isBurst
-          ? (Math.random() - 0.5) * 2.8
-          : (Math.random() - 0.5) * 0.45,
+          ? (Math.random() - 0.5) * 1.6
+          : (Math.random() - 0.5) * 0.24,
         vy: isBurst
-          ? -(Math.random() * 2.4 + 0.6)
-          : -(Math.random() * 0.55 + 0.18),
-        radius: Math.random() * 2.5 + 1.1,
+          ? -(Math.random() * 1.5 + 0.4)
+          : -(Math.random() * 0.34 + 0.1),
+        radius: isBurst ? Math.random() * 1.8 + 0.8 : Math.random() * 1.9 + 0.7,
         color: palette[Math.floor(Math.random() * palette.length)],
-        alpha: Math.random() * 0.8 + 0.2,
+        alpha: Math.random() * 0.45 + 0.15,
         phase: Math.random() * Math.PI * 2,
         life: isBurst ? 1 : null,
       };
     };
 
-    const fireflies: Firefly[] = Array.from({ length: 52 }, () => createFirefly());
-    const burstParticles: Firefly[] = [];
+    const motes: CandleMote[] = Array.from({ length: 34 }, () => createMote());
+    const burstParticles: CandleMote[] = [];
 
-    // Schedule synchronized pollen fountain when each tulip blooms at the end
+    // Synchronized gentle golden pollen exhale when each tulip blooms
     const bloomTimers = TULIP_CONFIGS.map((cfg) =>
       window.setTimeout(() => {
         if (!stage) return;
@@ -169,10 +168,10 @@ export const BibbleTulipGarden: React.FC<BibbleTulipGardenProps> = ({
         const rect = head.getBoundingClientRect();
         const centerX = rect.left - stageRect.left + rect.width / 2;
         const centerY = rect.top - stageRect.top + rect.height * 0.35;
-        for (let i = 0; i < 18; i++) {
-          burstParticles.push(createFirefly(centerX, centerY, true));
+        for (let i = 0; i < 12; i++) {
+          burstParticles.push(createMote(centerX, centerY, true));
         }
-      }, (cfg.delaySec + 2.75) * 1000)
+      }, (cfg.delaySec + 2.85) * 1000)
     );
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -180,20 +179,20 @@ export const BibbleTulipGarden: React.FC<BibbleTulipGardenProps> = ({
       if (e.clientY > rect.bottom || e.clientY < rect.top) return;
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      for (let i = 0; i < 14; i++) {
-        burstParticles.push(createFirefly(x, y, true));
+      for (let i = 0; i < 10; i++) {
+        burstParticles.push(createMote(x, y, true));
       }
     };
 
     let lastMove = 0;
     const handlePointerMove = (e: PointerEvent) => {
       const now = performance.now();
-      if (now - lastMove > 75) {
+      if (now - lastMove > 110) {
         const rect = stage.getBoundingClientRect();
         if (e.clientY > rect.bottom || e.clientY < rect.top) return;
         lastMove = now;
         burstParticles.push(
-          createFirefly(e.clientX - rect.left, e.clientY - rect.top, true)
+          createMote(e.clientX - rect.left, e.clientY - rect.top, true)
         );
       }
     };
@@ -205,58 +204,58 @@ export const BibbleTulipGarden: React.FC<BibbleTulipGardenProps> = ({
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Twinkling Stars
+      // 1. Subtle Warm Starlight
       for (const s of stars) {
         s.phase += s.twinkleSpeed;
-        const currentAlpha = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+        const currentAlpha = s.alpha * (0.5 + 0.5 * Math.sin(s.phase));
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(224, 242, 254, ${currentAlpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(245, 236, 224, ${currentAlpha.toFixed(3)})`;
         ctx.fill();
       }
 
-      // 2. Floating Bioluminescent Fireflies
+      // 2. Floating Candlelight Dust Motes
       const palette = THEME_PALETTES[themeRef.current] || THEME_PALETTES.bibble;
-      for (const f of fireflies) {
-        f.phase += 0.025;
-        f.x += f.vx + Math.sin(f.phase) * 0.25;
-        f.y += f.vy;
+      for (const m of motes) {
+        m.phase += 0.016;
+        m.x += m.vx + Math.sin(m.phase) * 0.16;
+        m.y += m.vy;
 
-        if (f.y < -20) {
-          f.y = height + 10;
-          f.x = Math.random() * width;
-          f.color = palette[Math.floor(Math.random() * palette.length)];
+        if (m.y < -20) {
+          m.y = height + 10;
+          m.x = Math.random() * width;
+          m.color = palette[Math.floor(Math.random() * palette.length)];
         }
-        if (f.x < -20) f.x = width + 20;
-        if (f.x > width + 20) f.x = -20;
+        if (m.x < -20) m.x = width + 20;
+        if (m.x > width + 20) m.x = -20;
 
-        const glowAlpha = 0.45 + 0.55 * Math.sin(f.phase);
+        const glowAlpha = m.alpha * (0.45 + 0.55 * Math.sin(m.phase));
         ctx.save();
         ctx.globalAlpha = glowAlpha;
-        ctx.shadowBlur = 14;
-        ctx.shadowColor = f.color;
-        ctx.fillStyle = f.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = m.color;
+        ctx.fillStyle = m.color;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
-      // 3. Interactive & Bloom-Burst Sparkles
+      // 3. Soft Interactive & Bloom Exhale Sparkles
       for (let i = burstParticles.length - 1; i >= 0; i--) {
         const p = burstParticles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy -= 0.012;
+        p.vy -= 0.008;
         if (p.life !== null) {
-          p.life -= 0.016;
+          p.life -= 0.013;
           if (p.life <= 0) {
             burstParticles.splice(i, 1);
             continue;
           }
           ctx.save();
-          ctx.globalAlpha = p.life;
-          ctx.shadowBlur = 12;
+          ctx.globalAlpha = p.life * 0.72;
+          ctx.shadowBlur = 10;
           ctx.shadowColor = p.color;
           ctx.fillStyle = p.color;
           ctx.beginPath();

@@ -381,8 +381,8 @@ class KeepsakeDB {
   public async exportDatabaseJSON(): Promise<string> {
     const memories = await this.getAllMemories(true); // include all records
     const snaps = await this.getAllSnaps(true);
-    const adminPin = await this.getSetting<string>('adminPin', '0000');
-    const startDate = await this.getSetting<string>('relationshipStartDate', '2024-04-14');
+    const adminPin = await this.getSetting<string>('adminPin', '210226');
+    const startDate = await this.getSetting<string>('relationshipStartDate', '2026-02-21');
 
     const backupPayload = {
       dbName: DB_NAME,

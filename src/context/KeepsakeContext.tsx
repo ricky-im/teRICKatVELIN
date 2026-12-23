@@ -67,8 +67,10 @@ interface KeepsakeContextType {
   resetToDefaults: () => Promise<void>;
 }
 
-const DEFAULT_PIN = '0000';
-const DEFAULT_START_DATE = '2024-04-14';
+const DEFAULT_PIN = '210226';
+const LEGACY_DEFAULT_PIN = '0000';
+const DEFAULT_START_DATE = '2026-02-21';
+const LEGACY_DEFAULT_START_DATE = '2024-04-14';
 
 const KeepsakeContext = createContext<KeepsakeContextType | undefined>(undefined);
 
@@ -135,10 +137,24 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           dbService.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
         ]);
 
+        // Migrate legacy '0000' PIN automatically to new default PIN '210226'
+        let resolvedPin = pin;
+        if (pin === LEGACY_DEFAULT_PIN) {
+          resolvedPin = DEFAULT_PIN;
+          await dbService.setSetting('adminPin', DEFAULT_PIN);
+        }
+
+        // Migrate legacy start date automatically to '2026-02-21'
+        let resolvedStartDate = startDate;
+        if (startDate === LEGACY_DEFAULT_START_DATE) {
+          resolvedStartDate = DEFAULT_START_DATE;
+          await dbService.setSetting('relationshipStartDate', DEFAULT_START_DATE);
+        }
+
         setMemories(loadedMemories);
         setSnaps(loadedSnaps);
-        setAdminPin(pin);
-        setRelationshipStartDateState(startDate);
+        setAdminPin(resolvedPin);
+        setRelationshipStartDateState(resolvedStartDate);
 
         await refreshDbStats();
       } catch (err) {
@@ -169,7 +185,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const unlockAdmin = (pin: string): boolean => {
-    if (pin === adminPin || pin === '0000') {
+    if (pin === adminPin) {
       setIsAdminUnlocked(true);
       return true;
     }
