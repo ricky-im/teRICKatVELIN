@@ -21,8 +21,8 @@ const FILTER_LABELS: Record<FilterType, string> = {
   rose: 'Velvet Rose',
   warm: 'Candlelight',
   normal: 'Natural',
-  vintage: '35mm Warm',
-  bw: 'Cinema Noir',
+  vintage: 'Warm Film',
+  bw: 'Black & White',
 };
 
 const MOOD_MARKS = ['🤍', '🥀', '🕯️', '🥂', '✉️', '🌙', '☕️', '✨'];
@@ -222,7 +222,7 @@ export const CameraPage: React.FC = () => {
           Capture a Frame
         </h2>
         <p className="font-serif italic text-[#A69A8E] text-lg">
-          Freeze the quiet light of this hour, inscribe a note, and keep it forever.
+          Capture this moment, write a short note, and keep it forever.
         </p>
       </div>
 
@@ -383,7 +383,7 @@ export const CameraPage: React.FC = () => {
               </button>
             </div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#7D7268] mt-4">
-              Press shutter to develop this frame
+              Tap shutter to take a photo
             </p>
           </div>
         ) : (
@@ -394,7 +394,7 @@ export const CameraPage: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] uppercase tracking-[0.2em] text-[#C9A97E] flex items-center gap-1.5">
                   <Aperture className="w-3.5 h-3.5" strokeWidth={1.5} />
-                  Print Finish
+                  Frame Style
                 </span>
                 <span className="text-[11px] font-serif italic text-[#9E9388] capitalize">
                   {selectedFrame}
@@ -422,7 +422,7 @@ export const CameraPage: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] uppercase tracking-[0.2em] text-[#C9A97E] flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5" strokeWidth={1.5} />
-                  Film Grade
+                  Filter
                 </span>
                 <span className="text-[11px] font-serif italic text-[#9E9388]">
                   {FILTER_LABELS[selectedFilter]}
@@ -448,7 +448,7 @@ export const CameraPage: React.FC = () => {
             {/* Discreet Seal Mark */}
             <div>
               <label className="text-[10px] uppercase tracking-[0.2em] text-[#C9A97E] mb-2 block">
-                Marginalia Mark
+                Mood Stamp
               </label>
               <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                 {MOOD_MARKS.map((mark) => (
@@ -471,7 +471,7 @@ export const CameraPage: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="text-[10px] uppercase tracking-[0.2em] text-[#C9A97E]">
-                  Inscription
+                  Caption / Note
                 </label>
                 <span className="text-[10px] text-[#7D7268] font-mono">{nowFormatted}</span>
               </div>
@@ -499,7 +499,7 @@ export const CameraPage: React.FC = () => {
                 disabled={isSaving}
                 className="w-full sm:w-2/3 min-h-[48px] py-3 rounded-full bg-[#F5EFE6] hover:bg-[#DFC5A0] text-[#0C0A09] font-medium text-[11px] uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
               >
-                <span>{isSaving ? 'Developing...' : 'Preserve in Polaroids'}</span>
+                <span>{isSaving ? 'Saving...' : 'Save to Polaroids'}</span>
               </button>
             </div>
 
@@ -508,10 +508,10 @@ export const CameraPage: React.FC = () => {
               <div className="mt-4 p-5 rounded-xl bg-[#161B18]/90 border border-[#7E9686]/35 text-center animate-fade-in">
                 <div className="flex items-center justify-center gap-2 text-[#E8DFD3] text-xs uppercase tracking-[0.18em] mb-1.5">
                   <Check className="w-4 h-4 text-[#A3B5A8]" strokeWidth={1.6} />
-                  <span>Print Preserved</span>
+                  <span>Photo Saved</span>
                 </div>
                 <p className="text-xs font-serif italic text-[#A69A8E] mb-4">
-                  Kept privately in your local archive.
+                  Saved to your shared archive.
                 </p>
                 <div className="flex items-center justify-center gap-3">
                   <button
