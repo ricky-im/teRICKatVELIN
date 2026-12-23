@@ -1,4 +1,6 @@
 import { compressImage } from './imageCompressor';
+import { isSupabaseConfigured } from '../services/supabase';
+import { uploadMediaToCloud } from '../services/cloudDb';
 
 /**
  * Checks if a URL or data URI represents a video.
@@ -27,16 +29,23 @@ export async function processMediaUpload(file: File): Promise<{ url: string; typ
   const isVideo = file.type.startsWith('video/') || isVideoUrl(file.name);
 
   if (!isVideo) {
-    // Compress image to prevent quota issues
+    // Compress image first for fast mobile loading
     const compressed = await compressImage(file, 1200, 1200, 0.85);
+    if (isSupabaseConfigured) {
+      const publicUrl = await uploadMediaToCloud(compressed, 'memories');
+      return { url: publicUrl, type: 'image' };
+    }
     return { url: compressed, type: 'image' };
   }
 
   // Handle Video File:
-  // Convert to Data URL or store as Base64.
-  // Check size: warn if > 25MB for local storage
   if (file.size > 30 * 1024 * 1024) {
     throw new Error('Video file is larger than 30MB. Please choose a shorter clip.');
+  }
+
+  if (isSupabaseConfigured) {
+    const publicUrl = await uploadMediaToCloud(file, 'memories');
+    return { url: publicUrl, type: 'video' };
   }
 
   return new Promise((resolve, reject) => {

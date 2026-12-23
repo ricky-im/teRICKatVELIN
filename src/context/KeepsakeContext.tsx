@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Memory, CapturedSnap, ActiveTab } from '../types';
 import { dbService, DatabaseStats } from '../services/db';
+import { cloudDbService, uploadMediaToCloud } from '../services/cloudDb';
+import { isSupabaseConfigured } from '../services/supabase';
+
+const activeDb = isSupabaseConfigured ? cloudDbService : dbService;
 
 interface UndoToast {
   id: string;
@@ -106,8 +110,8 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const refreshTrash = useCallback(async () => {
     try {
       const [delMems, delSnaps] = await Promise.all([
-        dbService.getDeletedMemories(),
-        dbService.getDeletedSnaps(),
+        activeDb.getDeletedMemories(),
+        activeDb.getDeletedSnaps(),
       ]);
       setDeletedMemories(delMems);
       setDeletedSnaps(delSnaps);
@@ -118,7 +122,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const refreshDbStats = useCallback(async () => {
     try {
-      const stats = await dbService.getStats();
+      const stats = await activeDb.getStats();
       setDbStats(stats);
       await refreshTrash();
     } catch (e) {
@@ -126,29 +130,29 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [refreshTrash]);
 
-  // Load all initial data from IndexedDB
+  // Load initial data from Supabase (when configured) or IndexedDB fallback
   useEffect(() => {
     const initializeDatabase = async () => {
       try {
         const [loadedMemories, loadedSnaps, pin, startDate] = await Promise.all([
-          dbService.getAllMemories(false),
-          dbService.getAllSnaps(false),
-          dbService.getSetting<string>('adminPin', DEFAULT_PIN),
-          dbService.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
+          activeDb.getAllMemories(false),
+          activeDb.getAllSnaps(false),
+          activeDb.getSetting<string>('adminPin', DEFAULT_PIN),
+          activeDb.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
         ]);
 
         // Migrate legacy '0000' PIN automatically to new default PIN '210226'
         let resolvedPin = pin;
         if (pin === LEGACY_DEFAULT_PIN) {
           resolvedPin = DEFAULT_PIN;
-          await dbService.setSetting('adminPin', DEFAULT_PIN);
+          await activeDb.setSetting('adminPin', DEFAULT_PIN);
         }
 
         // Migrate legacy start date automatically to '2026-02-21'
         let resolvedStartDate = startDate;
         if (startDate === LEGACY_DEFAULT_START_DATE) {
           resolvedStartDate = DEFAULT_START_DATE;
-          await dbService.setSetting('relationshipStartDate', DEFAULT_START_DATE);
+          await activeDb.setSetting('relationshipStartDate', DEFAULT_START_DATE);
         }
 
         setMemories(loadedMemories);
@@ -158,7 +162,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
         await refreshDbStats();
       } catch (err) {
-        console.error('Error initializing from IndexedDB, falling back to localStorage', err);
+        console.error('Error initializing database:', err);
       }
     };
 
@@ -180,7 +184,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const updateAdminPin = async (oldPin: string, newPin: string): Promise<boolean> => {
     if (oldPin !== adminPin) return false;
     setAdminPin(newPin);
-    await dbService.setSetting('adminPin', newPin);
+    await activeDb.setSetting('adminPin', newPin);
     return true;
   };
 
@@ -198,18 +202,25 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const setRelationshipStartDate = async (date: string) => {
     setRelationshipStartDateState(date);
-    await dbService.setSetting('relationshipStartDate', date);
+    await activeDb.setSetting('relationshipStartDate', date);
   };
 
   // Memory Actions (with Soft Delete & Undo)
   const addMemory = async (newMemData: Omit<Memory, 'id' | 'createdAt'>): Promise<boolean> => {
     try {
+      const uploadedPhotos = isSupabaseConfigured
+        ? await Promise.all(
+            newMemData.photos.map((p) => (p.startsWith('data:') ? uploadMediaToCloud(p, 'memories') : p))
+          )
+        : newMemData.photos;
+
       const newMemory: Memory = {
         ...newMemData,
+        photos: uploadedPhotos,
         id: `memory-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
         createdAt: Date.now(),
       };
-      await dbService.saveMemory(newMemory);
+      await activeDb.saveMemory(newMemory);
       setMemories(prev => [newMemory, ...prev]);
       refreshDbStats();
       return true;
@@ -222,7 +233,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const deleteMemory = async (id: string, permanent = false) => {
     try {
       const memToDelete = memories.find(m => m.id === id);
-      await dbService.deleteMemory(id, permanent);
+      await activeDb.deleteMemory(id, permanent);
       setMemories(prev => prev.filter(m => m.id !== id));
       refreshDbStats();
 
@@ -244,8 +255,8 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const restoreMemory = async (id: string) => {
     try {
-      await dbService.restoreMemory(id);
-      const active = await dbService.getAllMemories(false);
+      await activeDb.restoreMemory(id);
+      const active = await activeDb.getAllMemories(false);
       setMemories(active);
       refreshDbStats();
     } catch (err) {
@@ -257,8 +268,18 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       const existing = memories.find(m => m.id === id);
       if (!existing) return;
-      const merged: Memory = { ...existing, ...updated };
-      await dbService.saveMemory(merged);
+      const uploadedPhotos =
+        isSupabaseConfigured && updated.photos
+          ? await Promise.all(
+              updated.photos.map((p) => (p.startsWith('data:') ? uploadMediaToCloud(p, 'memories') : p))
+            )
+          : updated.photos;
+      const merged: Memory = {
+        ...existing,
+        ...updated,
+        ...(uploadedPhotos ? { photos: uploadedPhotos } : {}),
+      };
+      await activeDb.saveMemory(merged);
       setMemories(prev => prev.map(m => (m.id === id ? merged : m)));
       refreshDbStats();
     } catch (err) {
@@ -269,12 +290,18 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Snap Actions (with Soft Delete & Undo)
   const addSnap = async (newSnapData: Omit<CapturedSnap, 'id' | 'createdAt'>): Promise<boolean> => {
     try {
+      const imageUrl =
+        isSupabaseConfigured && newSnapData.imageData.startsWith('data:')
+          ? await uploadMediaToCloud(newSnapData.imageData, 'snaps')
+          : newSnapData.imageData;
+
       const newSnap: CapturedSnap = {
         ...newSnapData,
+        imageData: imageUrl,
         id: `snap-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
         createdAt: Date.now(),
       };
-      await dbService.saveSnap(newSnap);
+      await activeDb.saveSnap(newSnap);
       setSnaps(prev => [newSnap, ...prev]);
       refreshDbStats();
       return true;
@@ -287,7 +314,7 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const deleteSnap = async (id: string, permanent = false) => {
     try {
       const snapToDelete = snaps.find(s => s.id === id);
-      await dbService.deleteSnap(id, permanent);
+      await activeDb.deleteSnap(id, permanent);
       setSnaps(prev => prev.filter(s => s.id !== id));
       refreshDbStats();
 
@@ -308,8 +335,8 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const restoreSnap = async (id: string) => {
     try {
-      await dbService.restoreSnap(id);
-      const active = await dbService.getAllSnaps(false);
+      await activeDb.restoreSnap(id);
+      const active = await activeDb.getAllSnaps(false);
       setSnaps(active);
       refreshDbStats();
     } catch (err) {
@@ -334,17 +361,17 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Database Backup & Restore handlers
   const exportBackup = async (): Promise<string> => {
-    return await dbService.exportDatabaseJSON();
+    return await activeDb.exportDatabaseJSON();
   };
 
   const importBackup = async (jsonString: string): Promise<{ success: boolean; message: string }> => {
-    const res = await dbService.importDatabaseJSON(jsonString);
+    const res = await activeDb.importDatabaseJSON(jsonString);
     if (res.success) {
       const [reloadedMemories, reloadedSnaps, pin, startDate] = await Promise.all([
-        dbService.getAllMemories(false),
-        dbService.getAllSnaps(false),
-        dbService.getSetting<string>('adminPin', DEFAULT_PIN),
-        dbService.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
+        activeDb.getAllMemories(false),
+        activeDb.getAllSnaps(false),
+        activeDb.getSetting<string>('adminPin', DEFAULT_PIN),
+        activeDb.getSetting<string>('relationshipStartDate', DEFAULT_START_DATE),
       ]);
       setMemories(reloadedMemories);
       setSnaps(reloadedSnaps);
@@ -356,10 +383,10 @@ export const KeepsakeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const resetToDefaults = async (): Promise<void> => {
-    await dbService.resetToDefaults();
+    await activeDb.resetToDefaults();
     const [reloadedMemories, reloadedSnaps] = await Promise.all([
-      dbService.getAllMemories(false),
-      dbService.getAllSnaps(false),
+      activeDb.getAllMemories(false),
+      activeDb.getAllSnaps(false),
     ]);
     setMemories(reloadedMemories);
     setSnaps(reloadedSnaps);
