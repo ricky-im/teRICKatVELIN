@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Lock,
   Unlock,
@@ -12,10 +12,38 @@ import {
   X,
   Film,
   RotateCcw,
+  Calendar,
 } from 'lucide-react';
 import { useKeepsake } from '../context/KeepsakeContext';
 import { processMediaUpload, isVideoUrl } from '../utils/mediaHelper';
 import { Memory } from '../types';
+
+const toInputDateValue = (rawDate: string): string => {
+  if (!rawDate) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return rawDate;
+  const parsed = new Date(rawDate);
+  if (isNaN(parsed.getTime())) return '';
+  const year = parsed.getFullYear();
+  const month = String(parsed.getMonth() + 1).padStart(2, '0');
+  const day = String(parsed.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const formatDisplayDate = (isoOrDisplay: string): string => {
+  if (!isoOrDisplay) return '';
+  const match = isoOrDisplay.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const parsed = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(isoOrDisplay);
+  if (isNaN(parsed.getTime())) return isoOrDisplay;
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+};
+
+const HARD_DELETE_PIN = '210526';
 
 export const AdminStudio: React.FC = () => {
   const {
@@ -52,7 +80,7 @@ export const AdminStudio: React.FC = () => {
   const [date, setDate] = useState('');
   const [location, setLocation] = useState('');
   const [tagInput, setTagInput] = useState('');
-  const [tags, setTags] = useState<string[]>(['First Date', 'Quiet Hour']);
+  const [tags, setTags] = useState<string[]>(['Spontaneous', 'First Date', 'Quiet Hour']);
   const [description, setDescription] = useState('');
   const [moodEmoji, setMoodEmoji] = useState('🥀');
   const [importance, setImportance] = useState<'big' | 'ordinary'>('big');
@@ -60,6 +88,58 @@ export const AdminStudio: React.FC = () => {
   const [urlInput, setUrlInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formSuccess, setFormSuccess] = useState(false);
+
+  // Password-protected permanent delete modal state
+  const [hardDeleteTarget, setHardDeleteTarget] = useState<{
+    type: 'memory' | 'snap';
+    id: string;
+    label: string;
+  } | null>(null);
+  const [hardDeletePin, setHardDeletePin] = useState('');
+  const [hardDeleteError, setHardDeleteError] = useState('');
+
+  useEffect(() => {
+    if (!hardDeleteTarget) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setHardDeleteTarget(null);
+        setHardDeletePin('');
+        setHardDeleteError('');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [hardDeleteTarget]);
+
+  const openHardDeleteModal = (type: 'memory' | 'snap', id: string, label: string) => {
+    setHardDeleteTarget({ type, id, label });
+    setHardDeletePin('');
+    setHardDeleteError('');
+  };
+
+  const closeHardDeleteModal = () => {
+    setHardDeleteTarget(null);
+    setHardDeletePin('');
+    setHardDeleteError('');
+  };
+
+  const handleConfirmHardDelete = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!hardDeleteTarget) return;
+
+    if (hardDeletePin.trim() !== HARD_DELETE_PIN) {
+      setHardDeleteError('Incorrect password. Permanent deletion cancelled.');
+      setHardDeletePin('');
+      return;
+    }
+
+    if (hardDeleteTarget.type === 'memory') {
+      await deleteMemory(hardDeleteTarget.id, true);
+    } else {
+      await deleteSnap(hardDeleteTarget.id, true);
+    }
+    closeHardDeleteModal();
+  };
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,7 +200,7 @@ export const AdminStudio: React.FC = () => {
   const handleStartEdit = (mem: Memory) => {
     setEditingId(mem.id);
     setTitle(mem.title);
-    setDate(mem.date);
+    setDate(toInputDateValue(mem.date));
     setLocation(mem.location);
     setTags(mem.tags);
     setDescription(mem.description);
@@ -139,7 +219,7 @@ export const AdminStudio: React.FC = () => {
     setTitle('');
     setDate('');
     setLocation('');
-    setTags(['Milestone']);
+    setTags(['Spontaneous', 'First Date', 'Quiet Hour']);
     setDescription('');
     setMoodEmoji('🥀');
     setImportance('big');
@@ -161,9 +241,9 @@ export const AdminStudio: React.FC = () => {
       if (editingId) {
         await updateMemory(editingId, {
           title: title.trim(),
-          date: date.trim() || 'Undated',
+          date: date.trim() ? formatDisplayDate(date.trim()) : 'Undated',
           location: location.trim(),
-          tags: tags.length > 0 ? tags : ['Milestone'],
+          tags: tags.length > 0 ? tags : ['Special'],
           description: description.trim(),
           moodEmoji,
           importance,
@@ -173,15 +253,15 @@ export const AdminStudio: React.FC = () => {
       } else {
         await addMemory({
           title: title.trim(),
-          date:
-            date.trim() ||
-            new Date().toLocaleDateString('en-US', {
-              month: 'long',
-              day: 'numeric',
-              year: 'numeric',
-            }),
+          date: date.trim()
+            ? formatDisplayDate(date.trim())
+            : new Date().toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              }),
           location: location.trim() || 'A quiet place',
-          tags: tags.length > 0 ? tags : ['Milestone'],
+          tags: tags.length > 0 ? tags : ['Special'],
           description: description.trim(),
           moodEmoji,
           importance,
@@ -302,7 +382,7 @@ export const AdminStudio: React.FC = () => {
             Memory Atelier
           </h2>
           <p className="font-serif italic text-[#A69A8E] text-base sm:text-lg mt-1">
-            Compose new chapters, arrange photography, and safeguard your archive.
+            Adding new chapter in the memories
           </p>
         </div>
 
@@ -447,7 +527,7 @@ export const AdminStudio: React.FC = () => {
                 }`}
               >
                 <span className="text-xs uppercase tracking-[0.18em] text-[#F5EFE6] block mb-1 font-medium">
-                  Milestone Spread
+                  Special
                 </span>
                 <span className="text-xs text-[#9E9388] font-light leading-relaxed">
                   Full-width widescreen editorial layout for anniversaries, travels, and defining evenings.
@@ -464,7 +544,7 @@ export const AdminStudio: React.FC = () => {
                 }`}
               >
                 <span className="text-xs uppercase tracking-[0.18em] text-[#F5EFE6] block mb-1 font-medium">
-                  Quiet Day Print
+                  Little Joy
                 </span>
                 <span className="text-xs text-[#9E9388] font-light leading-relaxed">
                   Intimate vertical archival card for slow mornings, late-night walks, and unspoken warmth.
@@ -482,7 +562,7 @@ export const AdminStudio: React.FC = () => {
               <input
                 type="text"
                 required
-                placeholder="e.g. Rain at the Corner Cafe"
+                placeholder="e.g. Picnic Date noticed by the MC"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className={inputBase}
@@ -493,13 +573,23 @@ export const AdminStudio: React.FC = () => {
               <label className="block text-[10px] uppercase tracking-[0.22em] text-[#C9A97E] mb-2">
                 Date
               </label>
-              <input
-                type="text"
-                placeholder="e.g. April 14, 2024"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className={inputBase}
-              />
+              <div className="relative">
+                <Calendar
+                  className="w-3.5 h-3.5 text-[#9E9388] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.5}
+                />
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className={`${inputBase} pl-9 min-h-[48px] sm:min-h-[46px] [color-scheme:dark]`}
+                />
+              </div>
+              <p className="mt-1.5 text-[10px] text-[#7D7268] tracking-wide">
+                {date
+                  ? `Displayed as ${formatDisplayDate(date)}`
+                  : 'Leave blank to use today’s date'}
+              </p>
             </div>
           </div>
 
@@ -516,7 +606,7 @@ export const AdminStudio: React.FC = () => {
                 />
                 <input
                   type="text"
-                  placeholder="e.g. Left Bank, Paris"
+                  placeholder="e.g. EF FX Sudirman"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   className={`${inputBase} pl-9`}
@@ -564,7 +654,7 @@ export const AdminStudio: React.FC = () => {
             <div className="flex gap-2">
               <input
                 type="text"
-                placeholder="Add index word (e.g. Autumn, Midnight)..."
+                placeholder="Add index word (e.g. Bibble Tulip, Night Ride, Fun But Sweet)..."
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -593,7 +683,7 @@ export const AdminStudio: React.FC = () => {
             <textarea
               required
               rows={4}
-              placeholder="Write how the room felt, what lingered in the air..."
+              placeholder="Write details or special moments, the feeling, nuance, uniqueness, etc."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className={`${inputBase} leading-relaxed`}
@@ -756,7 +846,7 @@ export const AdminStudio: React.FC = () => {
                       {mem.title}
                     </h4>
                     <span className="text-[9px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#1A1614] text-[#C9A97E] border border-[#C9A97E]/20 flex-shrink-0">
-                      {mem.importance === 'ordinary' ? 'Quiet Day' : 'Milestone'}
+                      {mem.importance === 'ordinary' ? 'Little Joy' : 'Special'}
                     </span>
                   </div>
                   <p className="text-[11px] text-[#9E9388] flex items-center gap-2 mt-0.5">
@@ -803,7 +893,7 @@ export const AdminStudio: React.FC = () => {
               </span>
             </h3>
             <p className="text-xs text-[#9E9388] mt-1">
-              Removed chapters stay safely kept here and can be restored anytime. Removed polaroids can be restored or erased.
+              Removed chapters and polaroids remain held here until restored, or permanently erased with the delete password.
             </p>
           </div>
         </div>
@@ -836,6 +926,14 @@ export const AdminStudio: React.FC = () => {
                   >
                     <RotateCcw className="w-3 h-3" strokeWidth={1.5} />
                     <span>Restore</span>
+                  </button>
+                  <button
+                    onClick={() => openHardDeleteModal('memory', mem.id, mem.title)}
+                    className="p-2 text-[#7D7268] hover:text-[#E2BFC4] hover:bg-[#3B1B20]/80 rounded-full transition-colors"
+                    title="Erase Permanently (Password Required)"
+                    aria-label={`Permanently delete ${mem.title}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
@@ -873,13 +971,10 @@ export const AdminStudio: React.FC = () => {
                     <span>Restore</span>
                   </button>
                   <button
-                    onClick={() => {
-                      if (confirm('Permanently erase this polaroid? This cannot be undone.')) {
-                        deleteSnap(snap.id, true);
-                      }
-                    }}
-                    className="p-1.5 text-[#7D7268] hover:text-[#C9969D] rounded-full transition-colors"
-                    title="Erase Permanently"
+                    onClick={() => openHardDeleteModal('snap', snap.id, snap.caption)}
+                    className="p-2 text-[#7D7268] hover:text-[#E2BFC4] hover:bg-[#3B1B20]/80 rounded-full transition-colors"
+                    title="Erase Permanently (Password Required)"
+                    aria-label="Permanently delete polaroid"
                   >
                     <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
@@ -893,6 +988,81 @@ export const AdminStudio: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Password Confirmation Modal for Permanent (Hard) Delete */}
+      {hardDeleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hard-delete-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#070605]/85 backdrop-blur-md p-4"
+          onClick={closeHardDeleteModal}
+        >
+          <div
+            className="luxury-panel rounded-2xl p-6 sm:p-7 max-w-[360px] w-full text-center animate-fade-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-12 rounded-full bg-[#3B1B20]/80 text-[#E2BFC4] border border-[#B0747D]/35 flex items-center justify-center mx-auto mb-4">
+              <Trash2 className="w-5 h-5" strokeWidth={1.5} />
+            </div>
+
+            <span className="text-[10px] uppercase tracking-[0.26em] text-[#C9969D] block mb-1.5">
+              Permanent Action
+            </span>
+            <h3 id="hard-delete-title" className="font-serif text-2xl font-light text-[#F5EFE6] mb-2">
+              Erase Forever?
+            </h3>
+            <p className="text-xs text-[#A69A8E] leading-relaxed mb-5">
+              Enter the delete password to permanently remove{' '}
+              <span className="text-[#F5EFE6] italic font-serif text-sm">
+                &ldquo;{hardDeleteTarget.label}&rdquo;
+              </span>
+              . This cannot be undone.
+            </p>
+
+            <form onSubmit={handleConfirmHardDelete} className="space-y-3.5">
+              <input
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={6}
+                autoFocus
+                value={hardDeletePin}
+                onChange={(e) => {
+                  setHardDeletePin(e.target.value.replace(/\D/g, '').slice(0, 6));
+                  if (hardDeleteError) setHardDeleteError('');
+                }}
+                placeholder="• • • • • •"
+                className={`w-full text-center text-xl tracking-[0.38em] font-mono py-3 px-4 rounded-xl bg-[#0C0A09]/90 text-[#F5EFE6] placeholder:text-[#7D7268]/60 border transition-all focus:outline-none ${
+                  hardDeleteError
+                    ? 'border-[#B0747D] ring-1 ring-[#B0747D]/40'
+                    : 'border-[#C9A97E]/25 focus:border-[#DFC5A0]'
+                }`}
+              />
+
+              {hardDeleteError && (
+                <p className="text-xs text-[#C9969D] leading-relaxed">{hardDeleteError}</p>
+              )}
+
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={closeHardDeleteModal}
+                  className="flex-1 min-h-[44px] py-2.5 rounded-full border border-[#C9A97E]/25 text-[#CFC4B6] hover:text-[#F5EFE6] hover:bg-[#F5EFE6]/[0.04] text-[10px] uppercase tracking-[0.16em] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 min-h-[44px] py-2.5 rounded-full bg-[#6E373E] hover:bg-[#8B4A52] text-[#F5EFE6] border border-[#B0747D]/40 text-[10px] uppercase tracking-[0.16em] font-medium transition-colors"
+                >
+                  Erase Forever
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

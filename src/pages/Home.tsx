@@ -245,7 +245,7 @@ export const Home: React.FC = () => {
                   : 'text-[#9E9388] hover:text-[#F5EFE6]'
               }`}
             >
-              Milestones ({bigMomentsCount})
+              Special ({bigMomentsCount})
             </button>
             <button
               onClick={() => setMomentFilter('ordinary')}
@@ -255,7 +255,7 @@ export const Home: React.FC = () => {
                   : 'text-[#9E9388] hover:text-[#F5EFE6]'
               }`}
             >
-              Quiet ({ordinaryMomentsCount})
+              Little Joy ({ordinaryMomentsCount})
             </button>
           </div>
         </div>

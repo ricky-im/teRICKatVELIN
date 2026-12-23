@@ -96,7 +96,7 @@ export const MemoryCard: React.FC<MemoryCardProps> = ({ memory, onEdit }) => {
         {/* Editorial Metadata Eyebrow */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 relative z-10">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] sm:text-[11px] uppercase tracking-[0.22em]">
-            <span className="text-[#DFC5A0] font-medium">Milestone</span>
+            <span className="text-[#DFC5A0] font-medium">Special</span>
             <span className="text-[#C9A97E]/35">·</span>
             <span className="text-[#CFC4B6]">{memory.date}</span>
             {memory.location && (
